@@ -322,6 +322,7 @@ export function ListeningView({
                         <div className="listening-information">
                             <RecordDetails
                                 actions={actions}
+                                compactFacts={clubLayout}
                                 onArtist={onArtist}
                                 record={record}
                                 titleId={titleId}

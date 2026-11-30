@@ -1,5 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 
+import '../../../css/community.css';
+
 export function FriendRequestResponsePage({
     sender,
     action,
@@ -18,14 +20,17 @@ export function FriendRequestResponsePage({
     return (
         <>
             <Head title="Friend request" />
-            <section className="onboarding">
+            <section className="onboarding friend-response-panel">
                 <p className="page-eyebrow">Your listening circle</p>
                 <h1>{sender ? 'Good company?' : 'All taken care of.'}</h1>
                 {sender ? (
                     <>
-                        <p className="lede">
-                            @{sender} sent you a friend request.
-                        </p>
+                        <div className="friend-response-identity">
+                            <span className="feed-avatar" aria-hidden="true">
+                                {sender.slice(0, 1).toUpperCase()}
+                            </span>
+                            <p>@{sender} sent you a friend request.</p>
+                        </div>
                         <p>
                             Friends can see collections shared with Friends.
                             Only me stays private.
@@ -33,6 +38,7 @@ export function FriendRequestResponsePage({
                         <form
                             onSubmit={(event) => {
                                 event.preventDefault();
+                                if (form.processing) return;
                                 form.post(responseUrl);
                             }}
                         >

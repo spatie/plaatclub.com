@@ -122,7 +122,7 @@ it('shows a public email example using the real template and only unsaved fictio
     socialRecord($owner, 'Never show this private record');
     $this->get('/about/weekly-email')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('social/WeeklyEmailPage')
-        ->where('emailHtml', fn (string $html) => str_contains(strip_tags($html), 'SundayMorning.')
+        ->where('emailHtml', fn (string $html) => str_contains(strip_tags($html), 'Sunday Morning.')
             && str_contains($html, 'Midnight Windows') && str_contains($html, 'Sunday Static')
             && substr_count($html, 'src="data:image/jpeg;base64,') === 3 && ! str_contains($html, 'cid:')
             && ! str_contains($html, 'Never show this private record') && ! str_contains($html, 'preview_private')));
@@ -171,7 +171,7 @@ it('delivers styled and plain text digests without interpreting collector metada
 
     expect($message->getSubject())->toBe('Sunday Morning · Plaat Club');
     expect(html_entity_decode(strip_tags($message->getHtmlBody())))->toContain($owner->name, $record->payload['displayTitle']);
-    expect($message->getHtmlBody())->toContain('class="inner-body"', '#d84435', '#d9ed92', 'src="cid:', 'Album cover:')
+    expect($message->getHtmlBody())->toContain('class="inner-body"', '#f5442a', '#d9ed92', 'src="cid:', 'Album cover:')
         ->not->toContain('<script>', '<b>Collector</b>', 'href="https://untrusted.example"', 'Never include this private note', '↗');
     expect($message->getTextBody())->toContain('Sunday Morning · Plaat Club', $owner->name, $record->payload['displayTitle'], $record->url(), '/settings')
         ->not->toContain('<p', '<table', 'Never include this private note');

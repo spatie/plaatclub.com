@@ -22,6 +22,7 @@ import { RecordOwnership } from '@/modules/lists/RecordOwnership';
 import { SortableListRecord } from '@/modules/lists/SortableListRecord';
 import { TrackPicker } from '@/modules/lists/TrackPicker';
 import type { ListEditProps, PickerRecord } from '@/modules/lists/types';
+import { FieldError } from '@/modules/social/FieldError';
 import { VisibilityPicker } from '@/modules/social/VisibilityPicker';
 import '../../../css/record-lists.css';
 
@@ -197,10 +198,19 @@ export function ListEditPage({
                                 required
                                 maxLength={120}
                                 aria-invalid={!!form.errors.name}
+                                aria-describedby={
+                                    form.errors.name
+                                        ? 'edit-name-error'
+                                        : undefined
+                                }
                                 value={form.data.name}
                                 onChange={(event) =>
                                     form.setData('name', event.target.value)
                                 }
+                            />
+                            <FieldError
+                                id="edit-name-error"
+                                message={form.errors.name}
                             />
                         </label>
                         <label htmlFor="description">
@@ -212,6 +222,11 @@ export function ListEditPage({
                                 rows={2}
                                 maxLength={2000}
                                 aria-invalid={!!form.errors.description}
+                                aria-describedby={
+                                    form.errors.description
+                                        ? 'edit-description-error'
+                                        : undefined
+                                }
                                 value={form.data.description}
                                 onChange={(event) =>
                                     form.setData(
@@ -219,6 +234,10 @@ export function ListEditPage({
                                         event.target.value,
                                     )
                                 }
+                            />
+                            <FieldError
+                                id="edit-description-error"
+                                message={form.errors.description}
                             />
                         </label>
                     </div>
@@ -333,112 +352,150 @@ export function ListEditPage({
                                     ? 'Search the Discogs catalogue. Choose a specific pressing.'
                                     : 'Recently added to your collection'}
                         </p>
-                        {searchError && (
-                            <p className="field-error" role="alert">
-                                {searchError}
-                            </p>
+                        {searchError && !searching && (
+                            <div
+                                className="list-empty picker-error"
+                                role="alert"
+                            >
+                                <h3>
+                                    {source === 'discogs'
+                                        ? 'Discogs isn’t answering right now.'
+                                        : 'Couldn’t search your collection.'}
+                                </h3>
+                                <p>{searchError}</p>
+                                <p>
+                                    Your {selected.length} picks are safe.
+                                    {source === 'discogs'
+                                        ? ' You can still search your collection.'
+                                        : ''}
+                                </p>
+                                <button
+                                    className="picker-add"
+                                    type="button"
+                                    disabled={form.processing}
+                                    onClick={() =>
+                                        visit(
+                                            `${base}/edit?source=${source}&q=${encodeURIComponent(search)}`,
+                                        )
+                                    }
+                                >
+                                    Try again
+                                </button>
+                            </div>
                         )}
                         <div aria-busy={searching} className="picker-rows">
-                            {results.data.map((record) => {
-                                const added = selected.some(
-                                    (entry) =>
-                                        entry.releaseId === record.releaseId,
-                                );
-                                return (
-                                    <div
-                                        className="picker-row"
-                                        key={
-                                            record.copyPublicId ??
-                                            record.releaseId
-                                        }
-                                    >
-                                        <ListRecordArtwork record={record} />
-                                        <div className="picker-record-text">
-                                            <strong>
-                                                {record.displayTitle}
-                                            </strong>
-                                            <span>{record.artist}</span>
-                                            <small>
-                                                {[
-                                                    record.year,
-                                                    record.format,
-                                                    record.country,
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(' · ')}
-                                            </small>
-                                            {(record.label ||
-                                                record.catalogNumber) && (
+                            {!searchError &&
+                                results.data.map((record) => {
+                                    const added = selected.some(
+                                        (entry) =>
+                                            entry.releaseId ===
+                                            record.releaseId,
+                                    );
+                                    return (
+                                        <div
+                                            className="picker-row"
+                                            key={
+                                                record.copyPublicId ??
+                                                record.releaseId
+                                            }
+                                        >
+                                            <ListRecordArtwork
+                                                record={record}
+                                            />
+                                            <div className="picker-record-text">
+                                                <strong>
+                                                    {record.displayTitle}
+                                                </strong>
+                                                <span>{record.artist}</span>
                                                 <small>
                                                     {[
-                                                        record.label,
-                                                        record.catalogNumber,
+                                                        record.year,
+                                                        record.format,
+                                                        record.country,
                                                     ]
                                                         .filter(Boolean)
                                                         .join(' · ')}
                                                 </small>
-                                            )}
-                                            {source === 'discogs' &&
-                                                record.discogsUrl && (
+                                                {(record.label ||
+                                                    record.catalogNumber) && (
                                                     <small>
-                                                        <a
-                                                            href={
-                                                                record.discogsUrl
-                                                            }
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                        >
-                                                            View this edition on
-                                                            Discogs ↗
-                                                        </a>
+                                                        {[
+                                                            record.label,
+                                                            record.catalogNumber,
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(' · ')}
                                                     </small>
                                                 )}
-                                            <RecordOwnership {...record} />
+                                                {source === 'discogs' &&
+                                                    record.discogsUrl && (
+                                                        <small>
+                                                            <a
+                                                                href={
+                                                                    record.discogsUrl
+                                                                }
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                            >
+                                                                View this
+                                                                edition on
+                                                                Discogs ↗
+                                                            </a>
+                                                        </small>
+                                                    )}
+                                                <RecordOwnership {...record} />
+                                            </div>
+                                            {isTrackList ? (
+                                                <TrackPicker
+                                                    listId={list.publicId}
+                                                    record={record}
+                                                    selected={selected}
+                                                    disabled={
+                                                        searching ||
+                                                        form.processing
+                                                    }
+                                                    onAdd={(entry) =>
+                                                        form.setData(
+                                                            'selection',
+                                                            [
+                                                                ...selected,
+                                                                entry,
+                                                            ],
+                                                        )
+                                                    }
+                                                />
+                                            ) : (
+                                                <button
+                                                    className={`picker-add ${added ? 'is-added' : ''}`}
+                                                    type="button"
+                                                    disabled={
+                                                        added ||
+                                                        searching ||
+                                                        form.processing ||
+                                                        selected.length >= 1000
+                                                    }
+                                                    aria-label={`${added ? 'Added' : 'Add'} ${record.displayTitle} by ${record.artist}`}
+                                                    onClick={() =>
+                                                        form.setData(
+                                                            'selection',
+                                                            [
+                                                                ...selected,
+                                                                record,
+                                                            ],
+                                                        )
+                                                    }
+                                                >
+                                                    {added ? (
+                                                        <Check size={17} />
+                                                    ) : (
+                                                        <Plus size={17} />
+                                                    )}
+                                                    {added ? 'Added' : 'Add'}
+                                                </button>
+                                            )}
                                         </div>
-                                        {isTrackList ? (
-                                            <TrackPicker
-                                                listId={list.publicId}
-                                                record={record}
-                                                selected={selected}
-                                                disabled={
-                                                    searching || form.processing
-                                                }
-                                                onAdd={(entry) =>
-                                                    form.setData('selection', [
-                                                        ...selected,
-                                                        entry,
-                                                    ])
-                                                }
-                                            />
-                                        ) : (
-                                            <button
-                                                className={`picker-add ${added ? 'is-added' : ''}`}
-                                                type="button"
-                                                disabled={
-                                                    added ||
-                                                    searching ||
-                                                    form.processing ||
-                                                    selected.length >= 1000
-                                                }
-                                                aria-label={`${added ? 'Added' : 'Add'} ${record.displayTitle} by ${record.artist}`}
-                                                onClick={() =>
-                                                    form.setData('selection', [
-                                                        ...selected,
-                                                        record,
-                                                    ])
-                                                }
-                                            >
-                                                {added ? (
-                                                    <Check size={17} />
-                                                ) : (
-                                                    <Plus size={17} />
-                                                )}
-                                                {added ? 'Added' : 'Add'}
-                                            </button>
-                                        )}
-                                    </div>
-                                );
-                            })}
+                                    );
+                                })}
                             {results.data.length === 0 &&
                                 !searchError &&
                                 !searching && (
@@ -448,7 +505,7 @@ export function ListEditPage({
                                             search.trim().length < 3
                                                 ? 'Find your next record.'
                                                 : search
-                                                  ? 'Nothing found this time.'
+                                                  ? `No records match “${query}”${source === 'collection' ? ' in your collection' : ' on Discogs'}.`
                                                   : 'Your collection is empty.'}
                                         </h3>
                                         <p>
@@ -459,6 +516,20 @@ export function ListEditPage({
                                                   ? 'Try an artist, a shorter title or a different spelling.'
                                                   : 'Import your records from Discogs in Settings, then come back to make your selection.'}
                                         </p>
+                                        {search && source === 'collection' && (
+                                            <button
+                                                type="button"
+                                                className="picker-add"
+                                                onClick={() => {
+                                                    setSource('discogs');
+                                                    visit(
+                                                        `${base}/edit?source=discogs&q=${encodeURIComponent(search)}`,
+                                                    );
+                                                }}
+                                            >
+                                                Search Discogs for “{query}”
+                                            </button>
+                                        )}
                                         {!search && source === 'collection' && (
                                             <button
                                                 type="button"

@@ -5,6 +5,7 @@ import { RecordListPreview } from '@/modules/lists/RecordListPreview';
 import { CollectionPreview } from '@/modules/social/CollectionPreview';
 import { Pagination } from '@/modules/social/Pagination';
 import type { CollectionsProps, SocialProps } from '@/modules/social/types';
+import '../../../css/community.css';
 
 export function CollectionsPage(props: CollectionsProps) {
     const user = usePage<SocialProps>().props.auth.user;

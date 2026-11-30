@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { Plus, X } from 'lucide-react';
 import { useRef } from 'react';
 
@@ -6,10 +6,11 @@ import { CollectionTabs } from '@/modules/lists/CollectionTabs';
 import { RecordListPreview } from '@/modules/lists/RecordListPreview';
 import type { ListPreview, ListType } from '@/modules/lists/types';
 import { FieldError } from '@/modules/social/FieldError';
-import type { Visibility } from '@/modules/social/types';
+import type { SocialProps, Visibility } from '@/modules/social/types';
 import { VisibilityPicker } from '@/modules/social/VisibilityPicker';
 
 export function ListsPage({ lists }: { lists: ListPreview[] }) {
+    const { auth } = usePage<SocialProps>().props;
     const dialog = useRef<HTMLDialogElement>(null);
     const title = useRef<HTMLHeadingElement>(null);
     const form = useForm({
@@ -19,26 +20,46 @@ export function ListsPage({ lists }: { lists: ListPreview[] }) {
         visibility: 'only_me' as Visibility,
     });
 
+    function openDialog() {
+        dialog.current?.showModal();
+        title.current?.focus();
+    }
+
     return (
         <>
             <Head title="Your lists" />
-            <div className="page-heading list-heading">
-                <h1>Your lists</h1>
-            </div>
-            <CollectionTabs active="lists" listCount={lists.length} />
-            <section aria-label="Your lists">
-                <div className="section-heading lists-section-heading">
+            <div className="page-heading list-heading lists-overview-heading">
+                <div>
+                    <h1>
+                        {lists.length === 0 ? 'Your collection' : 'Your lists'}
+                    </h1>
+                    <p className="muted">
+                        {lists.length === 0
+                            ? `${auth.user?.collectionCount ?? 0} records`
+                            : `${lists.length} ${lists.length === 1 ? 'list' : 'lists'}`}
+                    </p>
+                </div>
+                {lists.length > 0 && (
                     <button
                         className="button"
                         type="button"
-                        onClick={() => {
-                            dialog.current?.showModal();
-                            title.current?.focus();
-                        }}
+                        onClick={openDialog}
                     >
                         <Plus size={18} aria-hidden="true" /> Make a list
                     </button>
-                </div>
+                )}
+            </div>
+            <CollectionTabs active="lists" listCount={lists.length} />
+            {lists.length > 0 && (
+                <button
+                    className="button lists-mobile-create"
+                    type="button"
+                    onClick={openDialog}
+                >
+                    <Plus size={18} aria-hidden="true" /> Make a list
+                </button>
+            )}
+            <section aria-label="Your lists">
                 {lists.length === 0 ? (
                     <div className="list-empty">
                         <h2>No lists yet</h2>
@@ -46,6 +67,13 @@ export function ListsPage({ lists }: { lists: ListPreview[] }) {
                             Collect favourite albums, make a mixtape, or pick
                             the best tracks by an artist or genre.
                         </p>
+                        <button
+                            className="button"
+                            type="button"
+                            onClick={openDialog}
+                        >
+                            <Plus size={18} aria-hidden="true" /> Make a list
+                        </button>
                     </div>
                 ) : (
                     <div className="collection-previews list-cards">
@@ -208,7 +236,11 @@ export function ListsPage({ lists }: { lists: ListPreview[] }) {
                                 className="button"
                                 disabled={form.processing}
                             >
-                                {form.processing ? 'Creating…' : 'Create list'}
+                                {form.processing
+                                    ? 'Creating…'
+                                    : form.data.type === 'tracks'
+                                      ? 'Make mixtape'
+                                      : 'Make list'}
                             </button>
                         </div>
                     </form>

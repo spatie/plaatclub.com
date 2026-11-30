@@ -1,58 +1,68 @@
 @scope (.social-app) {
     :scope.feed-page .page-heading {
         max-width: 1200px;
-        margin: 0 auto 24px;
-        padding-bottom: 12px;
+        margin: 0 auto 32px;
+        padding: 0;
     }
     :scope.feed-page .page-heading h1 {
-        font-size: clamp(48px, 6vw, 88px);
-        margin-bottom: 18px;
+        font-size: clamp(48px, 6vw, 76.8px);
+        line-height: 0.9;
+        margin-bottom: 20px;
+    }
+    :scope.feed-page .page-heading .lede {
+        font-size: 20px;
+        line-height: 30px;
     }
     .feed-shelves {
         max-width: 1200px;
         margin-inline: auto;
-        padding: clamp(20px, 4vw, 48px);
+        padding: 40px 48px 48px;
         background: #faf6ed;
+        border: 1px solid var(--ink);
     }
     .feed-shelf + .feed-shelf {
-        margin-top: 48px;
+        margin-top: 40px;
     }
     .feed-shelf-heading {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 16px;
-        padding-bottom: 16px;
+        gap: 20px;
+        padding-bottom: 20px;
         margin-bottom: 24px;
         border-bottom: 1px solid #1e1e1540;
     }
     .feed-shelf-heading > a {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 14px;
         min-width: 0;
         max-width: 100%;
+        min-height: 44px;
         text-decoration: none;
     }
     .feed-shelf-heading > .feed-collection-link {
-        display: block;
-        align-content: center;
-        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         font-size: 14px;
+        line-height: 1.6;
         text-decoration: underline;
     }
     .feed-shelf-heading h2 {
         margin: 0;
         font:
-            700 32px/1.1 'Club Display',
+            700 28px/1 'Club Display',
             sans-serif;
+        letter-spacing: -0.01em;
         overflow-wrap: anywhere;
     }
     .feed-record-date {
         display: block;
-        margin-top: 8px;
+        margin-top: 6px;
         font-size: 12px;
-        color: #625e54;
+        line-height: 18px;
+        color: #514e40;
     }
     .feed-avatar {
         display: grid;
@@ -89,7 +99,7 @@
         column-gap: 20px;
     }
     .feed-shelf-records li:only-child .feed-cover {
-        grid-row: 1 / 4;
+        grid-row: 1 / 5;
     }
     .feed-shelf-records li:only-child .feed-artist {
         align-self: end;
@@ -105,18 +115,27 @@
     }
     .feed-artist {
         display: block;
-        margin-top: 12px;
+        margin-top: 14px;
         font:
-            700 24px/1.1 'Club Display',
+            700 22px/26px 'Club Display',
             sans-serif;
-        overflow-wrap: anywhere;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
     .feed-album {
-        display: block;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        min-height: 48px;
         margin-top: 4px;
-        font-size: 15px;
-        line-height: 1.4;
+        font-size: 16px;
+        line-height: 24px;
         overflow-wrap: anywhere;
+    }
+    .feed-shelf-records li:only-child .feed-album {
+        min-height: 0;
     }
     .feed-shelf-heading > a:hover h2,
     .feed-shelf-records a:hover .feed-artist,
@@ -124,17 +143,79 @@
         text-decoration: underline;
         text-underline-offset: 4px;
     }
-    @media (max-width: 600px) {
-        .feed-shelf-heading {
-            flex-wrap: wrap;
-            gap: 8px 16px;
+    @media (max-width: 1000px) {
+        .feed-shelves {
+            padding: 32px;
         }
         .feed-shelf-heading h2 {
-            font-size: 28px;
+            font-size: 24px;
+        }
+        .feed-shelf-records {
+            row-gap: 0;
+        }
+        .feed-shelf-records li,
+        .feed-shelf-records a {
+            display: grid;
+            grid-row: span 4;
+            grid-template-rows: subgrid;
+            row-gap: 0;
+        }
+        .feed-shelf-records li {
+            margin-bottom: 28px;
+        }
+        .feed-album {
+            font-size: 14px;
+            line-height: 22px;
+            min-height: 0;
+        }
+        .feed-record-date {
+            align-self: start;
+        }
+    }
+    @media (max-width: 600px) {
+        :scope.feed-page .page-heading .lede {
+            font-size: 18px;
+            line-height: 27px;
+        }
+        .feed-shelves {
+            margin-inline: -20px;
+            padding: 28px 20px 40px;
+        }
+        .feed-shelf + .feed-shelf {
+            margin-top: 12px;
+        }
+        .feed-shelf-heading {
+            flex-wrap: nowrap;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .feed-shelf-heading > a:first-child {
+            flex: 1 1 auto;
+        }
+        .feed-shelf-heading h2 {
+            font-size: 24px;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .feed-shelf-heading > .feed-collection-link {
+            flex: none;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .feed-artist {
+            font-size: 20px;
+            line-height: 24px;
+        }
+        .feed-album {
+            font-size: 14px;
+            line-height: 21px;
         }
         .feed-shelf-records {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px 16px;
+            column-gap: 16px;
         }
     }
 }

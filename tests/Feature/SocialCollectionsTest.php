@@ -621,6 +621,7 @@ it('allows signed-in viewers to appreciate once, comment safely, and apply owner
 });
 
 it('shows only the recipient’s currently visible notifications and scopes read updates', function () {
+    $this->travelTo(now()->startOfSecond());
     $viewer = socialUser('viewer');
     $owner = socialUser('owner', 'friends');
     socialFriends($viewer, $owner);
@@ -628,6 +629,8 @@ it('shows only the recipient’s currently visible notifications and scopes read
     app(StoreCollectionRecordAction::class)->execute($record, ['payload' => [...$record->payload, 'artist' => 'Notification Artist'], 'private_note' => 'Never in a notification']);
     SocialNotification::send($viewer, $owner, 'comment', $record);
     SocialNotification::send($owner, $viewer, 'friend_accepted');
+    $createdAt = now()->toIso8601String();
+    $this->travel(12)->minutes();
     $this->actingAs($viewer)->get('/notifications')->assertRedirect('/friends?notifications=1');
     $this->get('/settings')->assertInertia(fn (Assert $page) => $page->where('notificationCount', 1));
     $this->get('/notifications', ['X-Requested-With' => 'XMLHttpRequest'])
@@ -635,6 +638,8 @@ it('shows only the recipient’s currently visible notifications and scopes read
         ->assertJsonPath('notifications.data.0.text', 'commented on your record.')
         ->assertJsonPath('notifications.data.0.record.title', 'Visible notification album')
         ->assertJsonPath('notifications.data.0.record.artist', 'Notification Artist')
+        ->assertJsonPath('notifications.data.0.createdAt', $createdAt)
+        ->assertJsonPath('notifications.data.0.timeAgo', '12 minutes ago')
         ->assertJsonPath('notifications.data.0.actor.id', $owner->id)->assertJsonPath('unreadCount', 1)
         ->assertDontSee($owner->email)->assertDontSee('Never in a notification')->assertDontSee('accepted your friend request');
     $owner->update(['visibility' => 'only_me']);

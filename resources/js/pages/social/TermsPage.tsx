@@ -1,10 +1,11 @@
 import { Head } from '@inertiajs/react';
+import '../../../css/account-editorial.css';
 
 export function TermsPage() {
     return (
         <>
             <Head title="Terms draft" />
-            <article className="legal-document">
+            <article className="legal-document terms-document">
                 <p>
                     <strong>Draft for review — not yet in effect.</strong>
                 </p>

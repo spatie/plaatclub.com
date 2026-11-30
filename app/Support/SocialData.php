@@ -59,8 +59,9 @@ class SocialData
                 'canEditNotes' => $owner,
                 'lists' => $viewer?->hasVerifiedEmail()
                     ? RecordList::query()->where('user_id', $viewer->id)->where('type', 'records')->orderBy('name')
+                        ->withCount(['entries as records_count' => fn ($query) => $query->whereNotNull('release_id')])
                         ->withExists(['entries as contains_record' => fn ($query) => $query->where('release_id', $record->discogs_release_id)])
-                        ->get()->map(fn (RecordList $list) => ['id' => $list->id, 'publicId' => $list->public_id, 'name' => $list->name, 'visibility' => $list->visibility, 'containsRecord' => $list->getAttribute('contains_record')])->all()
+                        ->get()->map(fn (RecordList $list) => ['id' => $list->id, 'publicId' => $list->public_id, 'name' => $list->name, 'visibility' => $list->visibility, 'count' => $list->records_count, 'containsRecord' => $list->getAttribute('contains_record')])->all()
                     : [],
                 'commentsEnabled' => $record->user->comments_enabled,
             ],

@@ -280,6 +280,7 @@ it('requires inbox verification throughout the app while keeping verification an
         $this->get($path)->assertRedirect('/verify-email');
     }
     $this->get('/verify-email')->assertOk();
+    $this->get(route('shelf.cover', $record))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
     $this->from('/verify-email')->post('/email/verification-notification')->assertRedirect('/verify-email')->assertSessionMissing('status');
     Notification::assertSentTo($user, VerifyEmail::class);
 
@@ -290,6 +291,8 @@ it('requires inbox verification throughout the app while keeping verification an
     $this->get('/public_collector')->assertOk();
 
     $user->update(['email_verified_at' => null]);
+    $privateRecord = socialRecord(socialUser('private_collector', 'only_me'));
+    $this->get(route('shelf.cover', $privateRecord))->assertRedirect('/verify-email');
     $this->post('/logout')->assertRedirect('/');
     $this->get('/collections')->assertOk();
     $this->get('/public_collector')->assertOk();

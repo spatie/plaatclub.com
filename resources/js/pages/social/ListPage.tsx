@@ -36,7 +36,9 @@ export function ListPage({ list, records }: ListProps) {
     return (
         <>
             <Head title={`${list.name} · ${list.owner.name}`} />
-            <div className="page-heading list-heading">
+            <div
+                className={`page-heading list-heading ${isTrackList ? 'mixtape-heading' : ''}`}
+            >
                 <Link
                     href={
                         list.canEdit
@@ -53,7 +55,7 @@ export function ListPage({ list, records }: ListProps) {
                 )}
                 <div className="actions">
                     <VisibilityBadge value={list.visibility} />
-                    <span>
+                    <span className="list-item-count">
                         {records.length}{' '}
                         {records.length === 1
                             ? isTrackList
@@ -75,7 +77,7 @@ export function ListPage({ list, records }: ListProps) {
                             className="button secondary"
                             href={`/lists/${list.publicId}/edit`}
                         >
-                            Edit list & pick {itemNames}
+                            Edit list
                         </Link>
                     )}
                 </div>
@@ -112,7 +114,7 @@ export function ListPage({ list, records }: ListProps) {
                 </p>
             )}
             <div
-                className={`list-content ${list.canEdit ? 'with-sharing' : ''}`}
+                className={`list-content ${list.canEdit ? 'with-sharing' : ''} ${isTrackList ? 'mixtape-content' : ''}`}
             >
                 <section
                     aria-label={`${isTrackList ? 'Tracks' : 'Records'} in this list`}
@@ -132,7 +134,7 @@ export function ListPage({ list, records }: ListProps) {
                                     className="button"
                                     href={`/lists/${list.publicId}/edit`}
                                 >
-                                    Pick {itemNames}
+                                    Add {itemNames}
                                 </Link>
                             )}
                         </div>
@@ -153,7 +155,9 @@ export function ListPage({ list, records }: ListProps) {
                 {list.canEdit && (
                     <aside>
                         <ListSharing key={list.id} list={list} />
-                        <div className="list-delete">
+                        <div
+                            className={`list-delete ${confirmDelete ? 'is-confirming' : ''}`}
+                        >
                             {!confirmDelete ? (
                                 <button
                                     className="text-button"
@@ -164,14 +168,14 @@ export function ListPage({ list, records }: ListProps) {
                                 </button>
                             ) : (
                                 <div className="stack">
+                                    <h2>Delete “{list.name}”?</h2>
                                     <p>
-                                        Delete “{list.name}”? Your records stay
-                                        in your collection. This can’t be
-                                        undone.
+                                        Records stay in your collection. This
+                                        can’t be undone.
                                     </p>
                                     <div className="actions">
                                         <button
-                                            className="button secondary"
+                                            className="text-button"
                                             disabled={deleting}
                                             type="button"
                                             onClick={() =>
@@ -195,7 +199,9 @@ export function ListPage({ list, records }: ListProps) {
                                                 );
                                             }}
                                         >
-                                            Delete list
+                                            {deleting
+                                                ? 'Deleting…'
+                                                : 'Delete list'}
                                         </button>
                                     </div>
                                 </div>

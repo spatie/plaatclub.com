@@ -76,10 +76,7 @@ export function ListRecordCard({
                     <strong>{title}</strong>
                     <span>{artist}</span>
                     {track ? (
-                        <small>
-                            From {record.displayTitle}
-                            {track.duration ? ` · ${track.duration}` : ''}
-                        </small>
+                        <small>From {record.displayTitle}</small>
                     ) : (
                         <>
                             <small>
@@ -98,6 +95,11 @@ export function ListRecordCard({
                         </>
                     )}
                 </span>
+                {track && (
+                    <span className="list-track-duration">
+                        {track.duration}
+                    </span>
+                )}
                 {open ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
                 <span className="sr-only">
                     {track

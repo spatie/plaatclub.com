@@ -1,0 +1,512 @@
+@scope (.social-app) {
+    :scope:is(.explore-page, .friends-page) .page::before,
+    :scope.feed-page:not(:has(.profile-record-room)) .page::before {
+        display: none;
+    }
+
+    :scope:is(.explore-page, .friends-page) .page-heading {
+        padding: 0;
+        margin-bottom: 40px;
+    }
+
+    :scope:is(.explore-page, .friends-page) h1 {
+        font-size: clamp(64px, 10vw, 128px);
+    }
+
+    :scope.explore-page .page-heading > p {
+        font-size: 20px;
+        line-height: 30px;
+        max-width: 65ch;
+        text-wrap: pretty;
+    }
+
+    :scope.explore-page .collection-previews {
+        gap: 24px;
+        padding-top: 24px;
+    }
+
+    :scope.explore-page .collection-preview:nth-child(even) {
+        transform: none;
+    }
+
+    :scope.explore-page .collection-preview-covers img {
+        box-shadow: none;
+    }
+
+    :scope.explore-page .collection-preview-caption h2 {
+        font-size: 48px;
+        line-height: 1;
+        min-height: 1em;
+    }
+
+    :scope.explore-page .collection-preview-caption p {
+        color: #514e40;
+    }
+
+    :scope:is(.home-page, .explore-page) .featured-lists-heading h2 {
+        font-size: 48px;
+    }
+
+    :scope:is(.home-page, .explore-page) .list-card-owner {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    :scope.explore-page .list-card .collection-preview-caption h3 {
+        font-size: 32px;
+        line-height: 1.1;
+        text-wrap: pretty;
+    }
+
+    :scope.explore-page .featured-lists .collection-preview-covers > a {
+        max-width: 112px;
+    }
+
+    :scope.explore-page .explore-tabs {
+        padding-inline: 0;
+        margin-top: 40px;
+    }
+
+    :scope.home-page .landing-hero h1 {
+        text-wrap: initial;
+    }
+
+    :scope.home-page .landing-hero {
+        --belt-angle-limit: -12deg;
+    }
+
+    :scope.home-page .landing-bottom-type {
+        bottom: 36px;
+    }
+
+    :scope.home-page .landing-records {
+        top: 62%;
+    }
+
+    :scope.home-page .landing-welcome {
+        top: 41%;
+        box-shadow: 4px 5px 0 var(--ink);
+    }
+
+    :scope.friends-page .search {
+        margin: 0 0 56px;
+    }
+
+    :scope.friends-page .search label {
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    :scope.friends-page .search input {
+        min-height: 50px;
+        max-width: 360px;
+        padding-inline: 0;
+    }
+
+    :scope.friends-page .friends-section {
+        margin-bottom: 56px;
+    }
+
+    :scope.friends-page .friends-section > h2 {
+        font-size: 48px;
+        line-height: 1;
+        margin-bottom: 20px;
+    }
+
+    :scope.friends-page .person-row {
+        padding: 24px 0;
+        gap: 24px;
+        background: transparent;
+    }
+
+    :scope.friends-page .person-row:last-child {
+        border-bottom: 1px solid;
+    }
+
+    :scope.friends-page .person-identity {
+        gap: 20px;
+    }
+
+    :scope.friends-page .person-avatar {
+        width: 56px;
+        height: 56px;
+        transform: none;
+        font-size: 28px;
+        line-height: 1;
+        border: 0;
+    }
+
+    :scope.friends-page .person-row h2 {
+        font-size: 28px;
+        line-height: 1.05;
+        margin-bottom: 6px;
+        letter-spacing: -0.01em;
+    }
+
+    :scope.friends-page .person-row p {
+        font-size: 14px;
+        line-height: 1.4;
+        color: #514e40;
+    }
+
+    :scope.friends-page .person-row .actions {
+        gap: 20px;
+    }
+
+    :scope.friends-page .person-row .text-button {
+        font-size: 14px;
+        min-height: 48px;
+        color: #514e40;
+    }
+
+    :scope:has(.invite-heading, .invitation-heading) .page-heading h1 {
+        font-size: clamp(64px, 10vw, 128px);
+    }
+
+    .invite-panel,
+    .invitation-panel {
+        transform: none;
+        max-width: 100%;
+        padding: 32px;
+        gap: 20px;
+    }
+
+    .invite-panel {
+        width: 740px;
+    }
+
+    .invitation-panel {
+        width: 100%;
+    }
+
+    :is(.invite-panel, .invitation-panel) > p {
+        max-width: 65ch;
+        margin: 0;
+        text-wrap: pretty;
+    }
+
+    .invite-panel h2 {
+        margin-bottom: 0;
+    }
+
+    .invite-panel form {
+        gap: 12px;
+    }
+
+    .invite-panel input {
+        min-height: 50px;
+        border-radius: 0;
+        border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+    }
+
+    :is(.invite-panel, .invitation-panel) .actions {
+        align-items: center;
+        gap: 20px;
+    }
+
+    :is(.invite-panel, .invitation-panel) .actions > a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+    }
+
+    :is(.invite-panel, .invitation-panel) .button {
+        min-height: 48px;
+        transform: none;
+    }
+
+    .invitation-identity {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .invitation-identity h2 {
+        margin: 0;
+        font-size: 36px;
+        text-wrap: pretty;
+    }
+
+    .invitation-identity .feed-avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--lilac);
+        font-size: 20px;
+    }
+
+    :is(.invite-panel, .invitation-panel) .community-privacy-note {
+        max-width: none;
+        padding-top: 20px;
+        border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .friend-response-panel {
+        max-width: 1000px;
+        margin-block: 32px;
+        padding: 48px;
+        transform: none;
+    }
+
+    .friend-response-panel h1 {
+        max-width: 8ch;
+        font-size: clamp(64px, 8vw, 96px);
+    }
+
+    .friend-response-panel p {
+        max-width: 65ch;
+    }
+
+    .friend-response-identity {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .friend-response-identity .feed-avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        background: var(--lilac);
+        border: 1px solid var(--ink);
+        border-radius: 50%;
+        font-family: 'Club Display', sans-serif;
+    }
+
+    .friend-response-identity p {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .unfriend-close {
+        width: 44px;
+        height: 44px;
+        right: 32px;
+        top: 24px;
+    }
+
+    .unfriend-sheet {
+        padding: 32px;
+        box-shadow: 4px 5px 0 var(--ink);
+    }
+
+    .unfriend-sheet .page-eyebrow {
+        font-size: 12px;
+        margin-bottom: 16px;
+    }
+
+    .unfriend-sheet h3 {
+        font-size: 40px;
+        margin-bottom: 20px;
+        text-wrap: pretty;
+    }
+
+    .unfriend-sheet > p:not(.page-eyebrow) {
+        font-size: 16px;
+        line-height: 1.5;
+        margin-bottom: 24px;
+        text-wrap: pretty;
+    }
+
+    .unfriend-actions {
+        justify-content: flex-end;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .unfriend-actions .unfriend-stay {
+        min-height: 48px;
+        background: transparent;
+    }
+
+    .unfriend-actions .unfriend-confirm {
+        width: auto;
+        min-height: 48px;
+        background: var(--ink);
+        color: var(--cream);
+        transform: none;
+    }
+
+    @media (max-width: 1000px) {
+        :scope.friends-page .friends-section > h2 {
+            font-size: 40px;
+        }
+    }
+
+    @media (min-width: 601px) and (max-width: 900px) {
+        :scope:is(.home-page, .explore-page) .collection-previews {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        :scope.home-page .landing-hero {
+            --belt-angle-limit: -25deg;
+        }
+
+        :scope.home-page .landing-hero h1 {
+            font-size: 18.8vw;
+            white-space: nowrap;
+            width: auto;
+            padding-top: 12px;
+        }
+
+        :scope.home-page .landing-bottom-type {
+            font-size: 15.5vw;
+            width: auto;
+        }
+
+        :scope.home-page .landing-records {
+            top: 65%;
+        }
+
+        :scope.home-page .landing-welcome {
+            top: 46%;
+        }
+    }
+
+    @media (max-width: 600px) {
+        :scope:is(.friends-page, .explore-page, .feed-page) .page {
+            padding-inline: 20px;
+        }
+
+        :scope.home-page .landing-hero {
+            --belt-angle-limit: -37deg;
+        }
+
+        :scope.home-page .landing-hero h1 {
+            padding-inline: 20px;
+        }
+
+        :scope.home-page .landing-bottom-type {
+            font-size: clamp(48px, 17.4vw, 68px);
+            right: 20px;
+            left: 20px;
+            width: auto;
+            bottom: 64px;
+        }
+
+        :scope.home-page .landing-records {
+            top: 69%;
+        }
+
+        :scope.home-page .landing-welcome {
+            top: 52%;
+        }
+
+        :scope.home-page .landing-attribution {
+            padding-inline: 20px;
+        }
+
+        :scope.home-page .featured-lists {
+            padding-inline: 20px;
+        }
+
+        :scope:is(.home-page, .explore-page) .featured-lists-heading h2 {
+            font-size: 42px;
+        }
+
+        :scope:is(.home-page, .explore-page) .list-card-owner {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            margin-block: -8px;
+        }
+
+        :scope:is(.home-page, .explore-page) .list-card-footer {
+            min-height: 44px;
+        }
+
+        :scope.explore-page .page-heading > p {
+            font-size: 16px;
+            line-height: 24px;
+        }
+
+        :scope.explore-page .collection-preview-covers {
+            justify-content: center;
+            padding-inline: 0;
+        }
+
+        :scope.explore-page .collection-preview-covers > a:last-child {
+            margin-right: 0;
+        }
+
+        :scope.explore-page .collection-preview-caption h2 {
+            font-size: 40px;
+        }
+
+        :scope.explore-page .collection-tabs > a {
+            min-height: 44px;
+        }
+
+        :scope.friends-page .friends-section {
+            margin-bottom: 40px;
+        }
+
+        :scope.friends-page .friends-section > h2 {
+            font-size: 32px;
+        }
+
+        :scope.friends-page .page-heading h1 {
+            max-width: 7ch;
+            font-size: 20vw;
+        }
+
+        :scope.friends-page .person-row {
+            gap: 12px;
+            padding-block: 20px;
+        }
+
+        :scope.friends-page .person-identity {
+            gap: 12px;
+        }
+
+        :scope.friends-page .person-avatar {
+            width: 44px;
+            height: 44px;
+            font-size: 24px;
+        }
+
+        :scope.friends-page .person-row h2 {
+            font-size: 26px;
+        }
+
+        :scope.friends-page .person-row .actions {
+            gap: 12px;
+        }
+
+        :scope.friends-page .person-row .button {
+            min-height: 44px;
+            padding-inline: 16px;
+            font-size: 14px;
+        }
+
+        :scope:has(.invite-heading, .invitation-heading) .page {
+            padding-inline: 20px;
+        }
+
+        .invite-panel,
+        .invitation-panel,
+        .friend-response-panel {
+            padding: 24px;
+        }
+
+        .invitation-identity {
+            align-items: flex-start;
+        }
+
+        .invitation-identity h2 {
+            font-size: 28px;
+        }
+
+        .unfriend-sheet h3 {
+            font-size: 32px;
+        }
+    }
+}

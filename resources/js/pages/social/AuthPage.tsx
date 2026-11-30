@@ -58,18 +58,25 @@ export function AuthPage({ artwork, mode, token = '', email = '' }: AuthProps) {
     return (
         <>
             <Head title={titles[mode]} />
-            <div className="auth-layout">
+            <div className="auth-layout" data-auth-mode={mode}>
                 <HeroArtwork records={artwork} />
                 <section
                     className="auth-panel"
                     aria-labelledby="auth-form-title"
                 >
-                    <div className="auth-slip-heading">
-                        <span>
-                            {mode === 'register' ? 'Membership' : 'Plaat Club'}
-                        </span>
-                        <span className="auth-slip-record" aria-hidden="true" />
-                    </div>
+                    {mode !== 'login' && (
+                        <div className="auth-slip-heading">
+                            <span>
+                                {mode === 'register'
+                                    ? 'Membership'
+                                    : 'Plaat Club'}
+                            </span>
+                            <span
+                                className="auth-slip-record"
+                                aria-hidden="true"
+                            />
+                        </div>
+                    )}
                     <h1 id="auth-form-title">{welcomes[mode]}</h1>
                     {introductions[mode] && (
                         <p className="auth-introduction">
@@ -78,39 +85,45 @@ export function AuthPage({ artwork, mode, token = '', email = '' }: AuthProps) {
                     )}
                     {mode === 'verify' ? (
                         <>
-                            <p>
+                            <p className="lede">
                                 We sent a link to{' '}
-                                <strong>{auth.user?.email}</strong>. Open that
-                                email and follow the link to verify your address
-                                before using Plaat Club.
+                                <strong className="email-address">
+                                    {auth.user?.email}
+                                </strong>
+                                . Open that email and follow the link to verify
+                                your address before using Plaat Club.
                             </p>
                             <p className="muted">
                                 Can’t find it? Check your spam folder, or send a
                                 fresh link.
                             </p>
-                            <form
-                                onSubmit={(event) => {
-                                    event.preventDefault();
-                                    form.post(
-                                        '/email/verification-notification',
-                                    );
-                                }}
-                            >
-                                <button
-                                    className="button"
-                                    disabled={form.processing}
+                            <div className="auth-actions">
+                                <form
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        form.post(
+                                            '/email/verification-notification',
+                                        );
+                                    }}
                                 >
-                                    Resend verification email
-                                </button>
-                            </form>
-                            <Link
-                                className="text-button spaced"
-                                href="/logout"
-                                method="post"
-                                as="button"
-                            >
-                                Wrong email? Sign out
-                            </Link>
+                                    <button
+                                        className="button"
+                                        disabled={form.processing}
+                                    >
+                                        {form.processing
+                                            ? 'Sending…'
+                                            : 'Resend email'}
+                                    </button>
+                                </form>
+                                <Link
+                                    className="text-button"
+                                    href="/logout"
+                                    method="post"
+                                    as="button"
+                                >
+                                    Wrong email? Sign out
+                                </Link>
+                            </div>
                         </>
                     ) : (
                         <>
@@ -322,19 +335,23 @@ export function AuthPage({ artwork, mode, token = '', email = '' }: AuthProps) {
                                     <Link href="/forgot-password">
                                         Forgot password?
                                     </Link>
-                                    <Link href="/register">
-                                        Create an account
-                                    </Link>
+                                    <Link href="/register">Create account</Link>
                                 </div>
                             ) : (
-                                <p>
+                                <p
+                                    className={
+                                        mode === 'forgot'
+                                            ? 'auth-back'
+                                            : undefined
+                                    }
+                                >
                                     {mode === 'reset'
                                         ? ''
                                         : mode === 'register'
                                           ? 'Already have an account?'
-                                          : 'Remember your password?'}{' '}
+                                          : ''}{' '}
                                     <Link href="/login">
-                                        {mode === 'reset'
+                                        {mode === 'reset' || mode === 'forgot'
                                             ? 'Back to sign in'
                                             : 'Sign in'}
                                     </Link>

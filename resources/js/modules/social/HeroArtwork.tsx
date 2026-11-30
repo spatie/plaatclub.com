@@ -124,7 +124,7 @@ export function HeroArtwork({
         const positionBelt = () =>
             hero.style.setProperty(
                 '--belt-angle',
-                `${(-Math.atan2(hero.clientHeight * 0.38, hero.clientWidth) * 180) / Math.PI}deg`,
+                `max(var(--belt-angle-limit, -90deg), ${(-Math.atan2(hero.clientHeight * 0.38, hero.clientWidth) * 180) / Math.PI}deg)`,
             );
         const observer = new ResizeObserver(positionBelt);
         observer.observe(hero);

@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Bell } from 'lucide-react';
+import { Bell, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Avatar } from '@/modules/social/Avatar';
@@ -44,33 +44,9 @@ export function NotificationsPopover() {
             if (current === request.current) setResult(data);
         } catch {
             if (current === request.current)
-                setError(
-                    'Couldn’t load notifications. Close and reopen to try again.',
-                );
+                setError('Notifications couldn’t load.');
         } finally {
             if (current === request.current) setBusy(false);
-        }
-    }
-
-    async function clearAll() {
-        request.current++;
-        setBusy(true);
-        setError('');
-        try {
-            const response = await fetch('/notifications', {
-                method: 'DELETE',
-                headers: {
-                    Accept: 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': csrfToken,
-                },
-            });
-            if (!response.ok || response.redirected)
-                throw new Error('Unavailable');
-            await load();
-        } catch {
-            setError('Couldn’t clear notifications. Please try again.');
-            setBusy(false);
         }
     }
 
@@ -109,21 +85,34 @@ export function NotificationsPopover() {
                 popover="auto"
                 aria-labelledby="notifications-title"
                 onToggle={(event) => {
-                    if (event.newState === 'open')
-                        void load('/notifications', true);
+                    if (event.newState === 'open') void load();
                 }}
             >
                 <header className="notifications-heading">
                     <h2 id="notifications-title">Notifications</h2>
-                    <button
-                        type="button"
-                        className="notifications-close"
-                        popoverTarget="notifications-popover"
-                        popoverTargetAction="hide"
-                        aria-label="Close notifications"
-                    >
-                        ×
-                    </button>
+                    <div className="notifications-heading-actions">
+                        {result && count > 0 && (
+                            <button
+                                type="button"
+                                className="text-button"
+                                disabled={busy}
+                                onClick={() =>
+                                    void load('/notifications', true)
+                                }
+                            >
+                                Mark all as read
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            className="notifications-close"
+                            popoverTarget="notifications-popover"
+                            popoverTargetAction="hide"
+                            aria-label="Close notifications"
+                        >
+                            <X size={18} aria-hidden="true" />
+                        </button>
+                    </div>
                 </header>
                 <div
                     className="notifications-content"
@@ -131,32 +120,47 @@ export function NotificationsPopover() {
                     aria-busy={busy}
                 >
                     {error && (
-                        <p className="notifications-empty" role="alert">
-                            {error}
-                        </p>
+                        <div className="notifications-empty" role="alert">
+                            <strong>{error}</strong>
+                            <p>Check your connection and try again.</p>
+                            <button
+                                type="button"
+                                className="button"
+                                disabled={busy}
+                                onClick={() => void load()}
+                            >
+                                Try again
+                            </button>
+                        </div>
                     )}
                     {!result && !error && (
-                        <p className="notifications-empty">
-                            Loading notifications…
-                        </p>
-                    )}
-                    {result && (
-                        <>
-                            {result.notifications.data.length > 0 && (
-                                <button
-                                    className="text-button"
-                                    disabled={busy}
-                                    onClick={() => void clearAll()}
+                        <div role="status" aria-label="Loading notifications">
+                            {[0, 1, 2].map((row) => (
+                                <div
+                                    className="notification-skeleton"
+                                    key={row}
+                                    aria-hidden="true"
                                 >
-                                    Clear all
-                                </button>
-                            )}
+                                    <span className="notification-skeleton-avatar" />
+                                    <span className="notification-skeleton-copy">
+                                        <span />
+                                        <span />
+                                    </span>
+                                    <span className="notification-skeleton-time" />
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    {result && !error && (
+                        <>
                             {!result.notifications.data.length && (
-                                <p className="notifications-empty">
-                                    All quiet for now. Friend requests,
-                                    appreciations, and comments will arrive
-                                    here.
-                                </p>
+                                <div className="notifications-empty">
+                                    <strong>All quiet for now.</strong>
+                                    <p>
+                                        Friend requests, appreciations, and
+                                        comments will arrive here.
+                                    </p>
+                                </div>
                             )}
                             {result.notifications.data.map((notification) => (
                                 <article
@@ -193,10 +197,30 @@ export function NotificationsPopover() {
                                             {notification.record && (
                                                 <span className="muted">
                                                     {notification.record.title}{' '}
-                                                    —{' '}
+                                                    ·{' '}
                                                     {notification.record.artist}
                                                 </span>
                                             )}
+                                        </span>
+                                        <span className="notification-time">
+                                            <time
+                                                dateTime={
+                                                    notification.createdAt
+                                                }
+                                            >
+                                                {notification.timeAgo}
+                                            </time>
+                                            <span
+                                                className="notification-dot"
+                                                aria-label={
+                                                    notification.unread
+                                                        ? 'Unread'
+                                                        : undefined
+                                                }
+                                                aria-hidden={
+                                                    !notification.unread
+                                                }
+                                            />
                                         </span>
                                     </Link>
                                     {notification.canRespond && (

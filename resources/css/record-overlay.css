@@ -19,3 +19,139 @@
 .social-app .record-load-status p {
     margin: 0 0 24px;
 }
+
+@scope (.profile-record-room) {
+    .listening-artists {
+        margin-bottom: 0;
+    }
+    .listening-title {
+        line-height: 0.92;
+        text-wrap: balance;
+        margin-bottom: 20px;
+    }
+    .record-facts {
+        gap: 6px 0;
+        line-height: 1.5;
+    }
+    .record-facts > span:not(:last-child)::after {
+        content: '·';
+        margin-inline: 10px;
+    }
+    .listening-view .record-list-actions > summary {
+        min-height: 44px;
+        padding: 10px 18px;
+        border: 1px solid var(--ink);
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--cream);
+    }
+    .album-listen-links {
+        gap: 12px 24px;
+        margin: 20px 0 32px;
+    }
+    .album-listen-links a {
+        width: auto;
+        min-height: 44px;
+        height: auto;
+        gap: 8px;
+        border-radius: 0;
+        text-decoration: none;
+        padding-inline: 0;
+    }
+    .album-service-name {
+        font-size: 16px;
+    }
+    .listening-artist {
+        min-height: 44px;
+    }
+    .listening-share,
+    .listening-close {
+        top: 20px;
+        min-height: 44px;
+        height: 44px;
+        border: 1px solid var(--ink);
+        border-radius: 999px;
+    }
+    .listening-close {
+        width: 44px;
+    }
+    .listening-share {
+        padding: 10px 16px;
+        right: calc(4vw + 60px);
+    }
+    .listening-tracklist li {
+        grid-template-columns: 30px minmax(0, 1fr) 48px;
+    }
+    .track-position,
+    .track-duration {
+        font-variant-numeric: tabular-nums;
+    }
+    .track-duration {
+        text-align: right;
+    }
+    @media (min-width: 601px) and (max-width: 900px) {
+        .listening-view {
+            --paper: color-mix(
+                in srgb,
+                var(--record-secondary, #dbee8d) 80%,
+                white
+            );
+        }
+        .listening-card-surface {
+            background: linear-gradient(
+                98deg,
+                var(--record-primary, #c9b8ef) 0 36%,
+                var(--paper) 36% 100%
+            );
+        }
+        .listening-scroll {
+            padding: 24px 40px 60px;
+        }
+        .listening-close {
+            right: 40px;
+            background: var(--paper);
+        }
+        .listening-share {
+            right: 100px;
+        }
+        .record-stage-art {
+            width: 72%;
+            margin: 28px 0 0 6%;
+        }
+        .listening-layout {
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+            gap: 40px;
+        }
+        .listening-title {
+            font-size: clamp(48px, 7.4vw, 64px);
+        }
+        .record-facts,
+        .listening-tracklist li {
+            font-size: 16px;
+        }
+    }
+    @media (max-width: 600px) {
+        .listening-scroll {
+            padding: 24px 20px max(48px, env(safe-area-inset-bottom));
+        }
+        .record-stage-art {
+            width: 68%;
+            margin-left: 28px;
+        }
+        .listening-title {
+            font-size: clamp(48px, 16.4vw, 64px);
+        }
+        .record-facts {
+            font-size: 14px;
+        }
+        .listening-close {
+            right: 20px;
+        }
+        .listening-share {
+            right: 80px;
+        }
+        .album-listen-links {
+            gap: 12px 20px;
+        }
+    }
+}

@@ -52,9 +52,7 @@ export function TrackPicker({
             const data = (await response.json()) as { tracks: ListTrack[] };
             setTracks(data.tracks);
         } catch {
-            setError(
-                'Couldn’t load tracks. Check your connection and try again.',
-            );
+            setError('Couldn’t load the tracks for this release.');
         } finally {
             setLoading(false);
         }
@@ -87,12 +85,32 @@ export function TrackPicker({
                 className="picker-release-tracks"
                 aria-busy={loading}
             >
-                {loading && <p role="status">Loading tracks…</p>}
+                {loading && (
+                    <>
+                        <p role="status" className="sr-only">
+                            Loading tracks…
+                        </p>
+                        <ol className="track-skeletons" aria-hidden="true">
+                            {Array.from({ length: 5 }, (_, index) => (
+                                <li key={index}>
+                                    <span className="skeleton-position" />
+                                    <span className="skeleton-title">
+                                        <span />
+                                        <span />
+                                    </span>
+                                    <span className="skeleton-duration" />
+                                    <span className="skeleton-add" />
+                                </li>
+                            ))}
+                        </ol>
+                    </>
+                )}
                 {error && (
-                    <div role="alert" className="field-error">
-                        <p>{error}</p>
+                    <div role="alert" className="track-picker-message">
+                        <strong>{error}</strong>
+                        <p>Your picks are safe.</p>
                         <button
-                            className="text-button"
+                            className="picker-add"
                             type="button"
                             disabled={loading || disabled}
                             onClick={() => void loadTracks()}
@@ -102,10 +120,21 @@ export function TrackPicker({
                     </div>
                 )}
                 {tracks?.length === 0 && (
-                    <p>
-                        No individual tracks are available for this release. Try
-                        another edition on Discogs.
-                    </p>
+                    <div className="track-picker-message">
+                        <strong>No tracks listed for this edition.</strong>
+                        <p>
+                            This release has no tracklist on Discogs. Other
+                            editions usually do.
+                        </p>
+                        <a
+                            className="picker-add"
+                            href={`https://www.discogs.com/search/?q=${encodeURIComponent(`${record.artist} ${record.displayTitle}`)}&type=release`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Find other editions on Discogs ↗
+                        </a>
+                    </div>
                 )}
                 {tracks && tracks.length > 0 && (
                     <ol aria-label={`Tracks on ${record.displayTitle}`}>

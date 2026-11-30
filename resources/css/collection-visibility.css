@@ -39,7 +39,7 @@
     gap: 8px;
     cursor: pointer;
     list-style: none;
-    min-height: 40px;
+    min-height: 44px;
     padding: 8px 12px;
     border: 1px solid currentColor;
     border-radius: 24px;
@@ -111,13 +111,13 @@
 }
 .sharing-choice {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
     width: 100%;
     min-height: 65px;
     padding: 12px 10px;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: 6px;
     background: transparent;
     color: inherit;
@@ -131,12 +131,14 @@
 }
 .sharing-choice[aria-pressed='true'] {
     background: var(--acid);
+    border-color: var(--ink);
 }
 .sharing-choice > span {
     flex: 1;
 }
 .sharing-choice > svg {
     flex: none;
+    margin-top: 1px;
 }
 .sharing-choice:disabled {
     cursor: wait;
@@ -148,7 +150,7 @@
 }
 .sharing-choice small {
     display: block;
-    color: #514d3f;
+    color: var(--muted, #514e40);
     font-size: 12px;
     line-height: 1.5;
     margin-top: 3px;
@@ -162,4 +164,17 @@
 }
 .sharing-public p {
     margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .collector-heading {
+        position: relative;
+    }
+    .collector-heading .collection-sharing {
+        position: static;
+    }
+    .collector-heading .sharing-panel {
+        left: 0;
+        max-width: 100%;
+    }
 }
