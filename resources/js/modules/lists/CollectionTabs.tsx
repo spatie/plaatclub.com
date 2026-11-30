@@ -20,6 +20,7 @@ export function CollectionTabs({
     return (
         <nav
             className="collection-tabs"
+            data-collection-view={active}
             aria-label={
                 owner ? 'My collection' : `${collector.name}’s collection`
             }

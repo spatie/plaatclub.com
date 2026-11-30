@@ -55,7 +55,11 @@ export function RecordListActions({
                     ...record,
                     lists: record.lists.map((entry) =>
                         entry.publicId === listId
-                            ? { ...entry, containsRecord: checked }
+                            ? {
+                                  ...entry,
+                                  containsRecord: checked,
+                                  count: entry.count + (checked ? 1 : -1),
+                              }
                             : entry,
                     ),
                 };
@@ -160,14 +164,36 @@ export function RecordListActions({
                             </button>
                             <h2>New list</h2>
                         </div>
+                        <div className="record-list-context">
+                            <img
+                                src={record.payload.cover}
+                                alt=""
+                                width={44}
+                                height={44}
+                            />
+                            <span>
+                                <strong>{record.payload.displayTitle}</strong>
+                                <small>{record.payload.artist}</small>
+                            </span>
+                        </div>
                         <label htmlFor={nameId}>
                             List name
                             <input
                                 id={nameId}
                                 name="list_name"
                                 required
-                                autoFocus
+                                autoFocus={
+                                    typeof window !== 'undefined' &&
+                                    !window.matchMedia('(pointer: coarse)')
+                                        .matches
+                                }
                                 maxLength={120}
+                                aria-invalid={!!create.errors.name}
+                                aria-describedby={
+                                    create.errors.name
+                                        ? `${nameId}-error`
+                                        : undefined
+                                }
                                 value={create.data.name}
                                 onChange={(event) =>
                                     create.setData('name', event.target.value)
@@ -190,9 +216,22 @@ export function RecordListActions({
                                 }
                             />
                         </div>
-                        <button className="button" disabled={create.processing}>
-                            Create & add
-                        </button>
+                        <div className="record-list-create-actions">
+                            <button
+                                className="text-button"
+                                type="button"
+                                disabled={create.processing}
+                                onClick={() => setCreating(false)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className="button"
+                                disabled={create.processing}
+                            >
+                                {create.processing ? 'Creating…' : 'Make list'}
+                            </button>
+                        </div>
                     </form>
                 ) : (
                     <>
@@ -212,7 +251,15 @@ export function RecordListActions({
                                             )
                                         }
                                     />
-                                    <span>{list.name}</span>
+                                    <span>
+                                        {list.name}
+                                        <small>
+                                            {list.count}{' '}
+                                            {list.count === 1
+                                                ? 'record'
+                                                : 'records'}
+                                        </small>
+                                    </span>
                                     <VisibilityBadge
                                         value={list.visibility}
                                         iconOnly
@@ -231,7 +278,7 @@ export function RecordListActions({
                                 setCreating(true);
                             }}
                         >
-                            <Plus size={18} aria-hidden="true" /> New list
+                            <Plus size={18} aria-hidden="true" /> Make a list
                         </button>
                     </>
                 )}

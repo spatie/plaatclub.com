@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import '../../../css/account-editorial.css';
 
 export function AboutPage() {
     return (

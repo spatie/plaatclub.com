@@ -39,6 +39,7 @@ export function CollectionSearchPage({
     const input = useRef<HTMLTextAreaElement>(null);
     const composer = useRef<HTMLDivElement>(null);
     const help = useRef<HTMLDivElement>(null);
+    const helpPanel = useRef<HTMLDivElement>(null);
     const latestMessage = useRef<HTMLElement>(null);
     const pendingMessage = useRef<HTMLElement>(null);
     const awaitingAnswerAfter = useRef<number | null>(0);
@@ -108,7 +109,8 @@ export function CollectionSearchPage({
         function closeOnOutsideClick(event: PointerEvent) {
             if (
                 event.target instanceof Node &&
-                !help.current?.contains(event.target)
+                !help.current?.contains(event.target) &&
+                !helpPanel.current?.contains(event.target)
             ) {
                 setHelpOpen(false);
             }
@@ -154,100 +156,27 @@ export function CollectionSearchPage({
             <div className="ask-page">
                 <header className="ask-heading">
                     <h1>Ask your collection</h1>
-                    <div
-                        ref={help}
-                        className="ask-help"
-                        onPointerEnter={(event) => {
-                            if (event.pointerType === 'mouse')
-                                setHelpOpen(true);
-                        }}
-                        onPointerLeave={(event) => {
-                            if (
-                                !event.currentTarget.contains(
-                                    document.activeElement,
-                                )
-                            )
-                                setHelpOpen(false);
-                        }}
-                        onFocusCapture={() => setHelpOpen(true)}
-                        onBlurCapture={(event) => {
-                            if (
-                                !event.currentTarget.contains(
-                                    event.relatedTarget,
-                                )
-                            )
-                                setHelpOpen(false);
-                        }}
-                    >
+                    {!!messages.length && (
+                        <Link
+                            className="ask-new-conversation"
+                            href="/ask?new=1"
+                            preserveState={false}
+                        >
+                            <Plus size={18} aria-hidden="true" />
+                            <span>New conversation</span>
+                        </Link>
+                    )}
+                    <div ref={help} className="ask-help">
                         <button
                             type="button"
                             className="ask-help-toggle"
                             aria-label="Help with collection questions"
                             aria-expanded={helpOpen}
                             aria-controls="collection-help"
-                            onClick={() => setHelpOpen(true)}
+                            onClick={() => setHelpOpen((open) => !open)}
                         >
                             ?
                         </button>
-                        {helpOpen && (
-                            <div
-                                id="collection-help"
-                                className="ask-help-panel"
-                                role="region"
-                                aria-label="Collection help"
-                            >
-                                <div className="ask-help-heading">
-                                    <strong>A few things to try</strong>
-                                    <button
-                                        type="button"
-                                        aria-label="Close help"
-                                        onClick={() => {
-                                            help.current
-                                                ?.querySelector('button')
-                                                ?.focus();
-                                            setHelpOpen(false);
-                                        }}
-                                    >
-                                        <X size={18} aria-hidden="true" />
-                                    </button>
-                                </div>
-                                <p>
-                                    Search your collection, compare with a
-                                    username or full name, or manage your lists.
-                                    Follow up with “only vinyl” or “from the
-                                    nineties”. New conversation starts fresh.
-                                </p>
-                                <div
-                                    className="ask-examples"
-                                    aria-label="Example questions"
-                                >
-                                    {[
-                                        'Which records did Brian Eno produce?',
-                                        'Show my lists',
-                                        'Compare my collection with a friend',
-                                    ].map((example) => (
-                                        <button
-                                            key={example}
-                                            type="button"
-                                            disabled={busy}
-                                            onClick={() => {
-                                                setQuestion(example);
-                                                input.current?.focus();
-                                            }}
-                                        >
-                                            {example}
-                                        </button>
-                                    ))}
-                                </div>
-                                <p>
-                                    Recent conversation and relevant collection
-                                    and list results go to OpenAI, never your
-                                    notes. Chats are saved here. Suggestions
-                                    aren’t audio analysis. List changes need
-                                    confirmation.
-                                </p>
-                            </div>
-                        )}
                     </div>
                 </header>
                 {!messages.length && !busy && (
@@ -288,15 +217,22 @@ export function CollectionSearchPage({
                                             : message.content}
                                     </p>
                                 ) : (
-                                    <CollectionAnswer
-                                        content={message.content}
-                                        active={index === messages.length - 1}
-                                        busy={busy}
-                                        onReply={(text) => void reply(text)}
-                                        reportedQuestionIds={
-                                            reportedQuestionIds
-                                        }
-                                    />
+                                    <>
+                                        <p className="ask-answer-label">
+                                            From your collection
+                                        </p>
+                                        <CollectionAnswer
+                                            content={message.content}
+                                            active={
+                                                index === messages.length - 1
+                                            }
+                                            busy={busy}
+                                            onReply={(text) => void reply(text)}
+                                            reportedQuestionIds={
+                                                reportedQuestionIds
+                                            }
+                                        />
+                                    </>
                                 )}
                                 {message.error && message.error !== error && (
                                     <p className="ask-card-note">
@@ -337,16 +273,6 @@ export function CollectionSearchPage({
                     </section>
                 )}
                 <div ref={composer} className="ask-composer">
-                    {!!messages.length && (
-                        <Link
-                            className="ask-new-conversation"
-                            href="/ask?new=1"
-                            preserveState={false}
-                        >
-                            <Plus size={18} aria-hidden="true" />
-                            <span>New conversation</span>
-                        </Link>
-                    )}
                     <form className="ask-form" onSubmit={ask} aria-busy={busy}>
                         <label
                             htmlFor="collection-question"
@@ -400,6 +326,73 @@ export function CollectionSearchPage({
                             </button>
                         </div>
                     </form>
+                    {helpOpen && (
+                        <div
+                            ref={helpPanel}
+                            id="collection-help"
+                            className="ask-help-panel"
+                            role="region"
+                            aria-label="Collection help"
+                        >
+                            <div className="ask-help-heading">
+                                <strong>A few things to try</strong>
+                                <button
+                                    type="button"
+                                    aria-label="Close help"
+                                    onClick={() => {
+                                        help.current
+                                            ?.querySelector('button')
+                                            ?.focus();
+                                        setHelpOpen(false);
+                                    }}
+                                >
+                                    <X size={18} aria-hidden="true" />
+                                </button>
+                            </div>
+                            <p>
+                                Search your collection, compare with a username
+                                or full name, or manage your lists. Follow up
+                                with “only vinyl” or “from the nineties”. New
+                                conversation starts fresh.
+                            </p>
+                            <div
+                                className="ask-examples"
+                                aria-label="Example questions"
+                            >
+                                {[
+                                    [
+                                        'Which records did Brian Eno produce?',
+                                        'Search your collection',
+                                    ],
+                                    [
+                                        'Compare my collection with a friend',
+                                        'Compare with a collector',
+                                    ],
+                                    ['Show my lists', 'Manage your lists'],
+                                ].map(([example, description]) => (
+                                    <button
+                                        key={example}
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => {
+                                            setQuestion(example);
+                                            setHelpOpen(false);
+                                            input.current?.focus();
+                                        }}
+                                    >
+                                        <span>{example}</span>
+                                        <span>{description}</span>
+                                    </button>
+                                ))}
+                            </div>
+                            <p>
+                                Recent conversation and relevant collection and
+                                list results go to OpenAI, never your notes.
+                                Chats are saved here. Suggestions aren’t audio
+                                analysis. List changes need confirmation.
+                            </p>
+                        </div>
+                    )}
                     <div
                         role="status"
                         aria-live="polite"

@@ -156,9 +156,9 @@ it('assigns stable public IDs to bulk imports without replacing existing IDs', f
     $collection = app(RecordCollection::class);
     $records = array_slice($collection->snapshot(), 0, 2);
     $collection->storeMany($records);
-    $ids = CollectionRecord::legacy()->pluck('public_id', 'id')->all();
+    $ids = CollectionRecord::legacy()->orderBy('id')->pluck('public_id', 'id')->all();
     $collection->storeMany($records);
-    expect(CollectionRecord::legacy()->pluck('public_id', 'id')->all())->toBe($ids);
+    expect(CollectionRecord::legacy()->orderBy('id')->pluck('public_id', 'id')->all())->toBe($ids);
     foreach ($ids as $publicId) {
         expect(Str::isUuid($publicId, version: 4))->toBeTrue();
     }

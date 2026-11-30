@@ -11,7 +11,7 @@ services:
         port: 3306
     postgres:
         command: >-
-            /usr/lib/postgresql/15/bin/postgres
+            /usr/lib/postgresql/$(cat "$HOME/.local/share/plaat-postgres/PG_VERSION")/bin/postgres
             -D "$HOME/.local/share/plaat-postgres"
             -h 127.0.0.1 -p "$PORT" -k /tmp
             -c fsync=off -c synchronous_commit=off

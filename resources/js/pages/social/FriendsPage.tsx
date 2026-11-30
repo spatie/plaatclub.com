@@ -5,6 +5,7 @@ import { Avatar } from '@/modules/social/Avatar';
 import { FriendActions } from '@/modules/social/FriendActions';
 import { Pagination } from '@/modules/social/Pagination';
 import type { FriendsProps, Person, SocialProps } from '@/modules/social/types';
+import '../../../css/community.css';
 
 export function FriendsPage({ connections, people, query }: FriendsProps) {
     const user = usePage<SocialProps>().props.auth.user!;
@@ -69,6 +70,7 @@ export function FriendsPage({ connections, people, query }: FriendsProps) {
                 className="search"
                 onSubmit={(event) => {
                     event.preventDefault();
+                    if (search.processing) return;
                     search.get('/friends/manage');
                 }}
             >
@@ -77,6 +79,9 @@ export function FriendsPage({ connections, people, query }: FriendsProps) {
                     <input
                         id="find-handle"
                         name="q"
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         value={search.data.q}
                         onChange={(event) =>
                             search.setData('q', event.target.value)
@@ -84,8 +89,11 @@ export function FriendsPage({ connections, people, query }: FriendsProps) {
                         maxLength={31}
                         placeholder="e.g. robin"
                     />
-                    <button className="button" disabled={search.processing}>
-                        Search
+                    <button
+                        className="button secondary"
+                        disabled={search.processing}
+                    >
+                        Find person
                     </button>
                     {query && <Link href="/friends/manage">Clear search</Link>}
                 </div>
@@ -125,11 +133,11 @@ export function FriendsPage({ connections, people, query }: FriendsProps) {
                                         : [
                                               {
                                                   value: 'accept',
-                                                  label: 'Accept',
+                                                  label: 'Accept request',
                                               },
                                               {
                                                   value: 'decline',
-                                                  label: 'Decline',
+                                                  label: 'Decline request',
                                               },
                                           ];
                                 return (
@@ -159,8 +167,8 @@ export function FriendsPage({ connections, people, query }: FriendsProps) {
                                                             {person.recordCount.toLocaleString()}{' '}
                                                             {person.recordCount ===
                                                             1
-                                                                ? 'item'
-                                                                : 'items'}
+                                                                ? 'record'
+                                                                : 'records'}
                                                         </>
                                                     )}
                                                 </p>
@@ -187,7 +195,7 @@ export function FriendsPage({ connections, people, query }: FriendsProps) {
                                                         stayButton.current?.focus();
                                                     }}
                                                 >
-                                                    Unfriend
+                                                    Remove friend
                                                     <span className="sr-only">
                                                         {' '}
                                                         {person.name}
@@ -270,15 +278,10 @@ export function FriendsPage({ connections, people, query }: FriendsProps) {
                         <p className="page-eyebrow">
                             Before you flip the record
                         </p>
-                        <h3>Unfriend {selected?.name}?</h3>
+                        <h3>Remove {selected?.name} as a friend?</h3>
                         <p id="unfriend-description">
-                            You’ll no longer be friends. You and{' '}
-                            {selected?.name} will lose access to each other’s
-                            friends-only collection and records.
-                        </p>
-                        <p>
-                            No hard feelings. You can send a new friend request
-                            later.
+                            You’ll lose access to each other’s friends-only
+                            collections. You can send a new request later.
                         </p>
                         {Object.keys(unfriend.errors).length > 0 && (
                             <div className="errors" role="alert">
@@ -289,22 +292,22 @@ export function FriendsPage({ connections, people, query }: FriendsProps) {
                                 )}
                             </div>
                         )}
-                        <div className="stack">
+                        <div className="actions unfriend-actions">
                             <button
                                 ref={stayButton}
                                 type="button"
-                                className="button unfriend-stay"
+                                className="text-button unfriend-stay"
                                 onClick={closeDialog}
                             >
-                                Stay friends
+                                Cancel
                             </button>
                             <button
                                 className="button unfriend-confirm"
                                 disabled={unfriend.processing}
                             >
                                 {unfriend.processing
-                                    ? 'Unfriending…'
-                                    : `Yes, unfriend ${selected?.name ?? ''}`}
+                                    ? 'Removing…'
+                                    : `Remove ${selected?.name ?? 'friend'}`}
                             </button>
                         </div>
                     </form>

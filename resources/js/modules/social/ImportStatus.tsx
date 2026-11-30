@@ -1,4 +1,4 @@
-import { router, usePoll } from '@inertiajs/react';
+import { Link, router, usePoll } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 
@@ -35,14 +35,47 @@ export function ImportStatus({ user }: { user: Viewer }) {
                             : 'Still importing'}
                 </strong>
             </span>
-            <span className="import-count">
-                {user.collectionCount}
-                {user.syncTotal !== null && ` of ${user.syncTotal}`}{' '}
-                {(user.syncTotal ?? user.collectionCount) === 1
-                    ? 'record'
-                    : 'records'}{' '}
-                imported
-            </span>
+            <div className="import-progress">
+                {user.syncTotal !== null && user.syncTotal > 0 && (
+                    <progress
+                        value={user.collectionCount}
+                        max={user.syncTotal}
+                        aria-label="Collection import progress"
+                    />
+                )}
+                <span className="import-count">
+                    {user.collectionCount.toLocaleString('en-GB')}
+                    {user.syncTotal !== null &&
+                        ` of ${user.syncTotal.toLocaleString('en-GB')}`}{' '}
+                    {(user.syncTotal ?? user.collectionCount) === 1
+                        ? 'record'
+                        : 'records'}{' '}
+                    imported
+                </span>
+            </div>
+            {failed && (
+                <div className="import-message">
+                    <p>
+                        The import stopped before it could finish. Your imported
+                        records are safe. Reconnect Discogs if access was
+                        revoked, then retry the import.
+                    </p>
+                    {user.lastSyncedAt && (
+                        <p className="muted">
+                            Last successful sync:{' '}
+                            <time dateTime={user.lastSyncedAt}>
+                                {new Intl.DateTimeFormat('en-GB', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                }).format(new Date(user.lastSyncedAt))}
+                            </time>
+                        </p>
+                    )}
+                </div>
+            )}
             {requested ? (
                 <span className="import-confirmation">
                     <Check size={15} aria-hidden="true" />
@@ -50,24 +83,30 @@ export function ImportStatus({ user }: { user: Viewer }) {
                 </span>
             ) : (
                 failed && (
-                    <button
-                        className="text-button"
-                        disabled={pending}
-                        onClick={() => {
-                            setPending(true);
-                            router.post(
-                                '/discogs/sync',
-                                {},
-                                {
-                                    preserveScroll: true,
-                                    onSuccess: () => setRequested(true),
-                                    onFinish: () => setPending(false),
-                                },
-                            );
-                        }}
-                    >
-                        {pending ? 'Requesting…' : 'Retry import'}
-                    </button>
+                    <div className="import-actions">
+                        <button
+                            type="button"
+                            className="button"
+                            disabled={pending}
+                            onClick={() => {
+                                setPending(true);
+                                router.post(
+                                    '/discogs/sync',
+                                    {},
+                                    {
+                                        preserveScroll: true,
+                                        onSuccess: () => setRequested(true),
+                                        onFinish: () => setPending(false),
+                                    },
+                                );
+                            }}
+                        >
+                            {pending ? 'Requesting…' : 'Retry import'}
+                        </button>
+                        <Link href="/settings#discogs">
+                            Manage Discogs connection
+                        </Link>
+                    </div>
                 )
             )}
         </div>

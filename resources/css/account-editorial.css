@@ -1,0 +1,214 @@
+@scope (.social-app.settings-page) {
+    :scope:has([data-preferences-saved='true']) .flash-notice {
+        display: none;
+    }
+    :scope:has(.settings-error-summary) .errors {
+        display: none;
+    }
+    .page {
+        padding: 36px 4.5vw 90px;
+    }
+    .page-heading {
+        padding: 0;
+        margin-bottom: 28px;
+    }
+    .settings-layout {
+        gap: 5vw;
+        align-items: stretch;
+    }
+    .settings-sheet,
+    .connection-section {
+        padding: 32px;
+    }
+    .settings-sheet > h2,
+    .connection-section h2 {
+        font-size: 48px;
+        line-height: 1;
+        margin-bottom: 24px;
+    }
+    .settings-connections {
+        align-content: start;
+        gap: 32px;
+    }
+    input:not([role='switch']) {
+        min-height: 50px;
+        height: 50px;
+        padding: 12px 14px;
+        border-radius: 0;
+        border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+    }
+    input[aria-invalid='true'] {
+        border: 2px solid #88200e;
+    }
+    label small {
+        display: block;
+        text-wrap: pretty;
+    }
+    .settings-sheet .switch-field + .settings-digest {
+        margin-top: -12px;
+    }
+    .settings-digest > a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin: -10px 0 0 60px;
+    }
+    .settings-save {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 20px;
+    }
+    .settings-saved {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+    .settings-error-summary {
+        padding: 14px 18px;
+        margin-bottom: 28px;
+        border: 1px solid #88200e;
+        background: var(--cream);
+        color: #88200e;
+    }
+    .settings-error-summary a {
+        text-decoration: underline;
+    }
+    .connection-section .spaced {
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+    }
+    .google-settings .muted {
+        color: var(--ink);
+        margin-bottom: 0;
+    }
+    .google-settings input {
+        background: var(--cream);
+    }
+    .settings-delete h2 {
+        font-size: 36px;
+        margin: 0;
+    }
+    .settings-delete .button {
+        flex-shrink: 0;
+    }
+    .settings-sheet label .field-error {
+        margin: 0;
+    }
+    .button {
+        min-height: 48px;
+    }
+    .connection-section .text-button {
+        min-height: 44px;
+    }
+    @media (max-width: 900px) {
+        .settings-layout {
+            gap: 32px;
+        }
+        .settings-delete {
+            margin-top: 32px;
+        }
+    }
+    @media (max-width: 600px) {
+        .page {
+            padding: 30px 20px 60px;
+        }
+        .settings-sheet,
+        .connection-section,
+        .settings-delete {
+            padding: 26px;
+        }
+        .settings-sheet > h2 {
+            font-size: 40px;
+        }
+        .switch {
+            align-items: start;
+        }
+        .switch-track {
+            margin-top: 2px;
+        }
+    }
+}
+
+@scope (.social-app:has(.legal-document)) {
+    .legal-document {
+        max-width: 740px;
+        padding: 50px 56px 56px;
+    }
+    .legal-document h1 {
+        margin-bottom: 16px;
+    }
+    .legal-document h1 + .muted {
+        margin-bottom: 0;
+    }
+    .legal-document h2 {
+        font-size: 32px;
+        line-height: 1.1;
+        margin: 48px 0 16px;
+    }
+    .legal-document p,
+    .legal-document li {
+        max-width: 34em;
+        text-wrap: pretty;
+    }
+    .legal-document > :last-child {
+        margin-bottom: 0;
+    }
+    .legal-document ul {
+        padding-left: 1.25em;
+        margin-bottom: 18px;
+    }
+    .legal-document li {
+        padding-left: 4px;
+    }
+    .legal-document li + li {
+        margin-top: 6px;
+    }
+    .terms-document {
+        max-width: 720px;
+        padding: 56px;
+    }
+    .terms-document h2 {
+        margin-top: 52px;
+        margin-bottom: 14px;
+    }
+    .terms-document .review-note {
+        margin: 8px 0 0;
+    }
+    .about-document {
+        max-width: 780px;
+        padding: 50px;
+    }
+    .about-introduction {
+        line-height: 1.6;
+        max-width: 30em;
+        margin-bottom: 24px;
+    }
+    .about-maker-heading {
+        margin: 40px 0 24px;
+    }
+    .about-maker-heading h2 {
+        font-size: 48px;
+        margin: 0;
+    }
+    .about-maker-heading img {
+        border: 1px solid var(--ink);
+        box-shadow: none;
+        transform: none;
+    }
+    .about-projects {
+        margin: 20px 0 32px;
+        padding-top: 16px;
+        border-top: 1px solid;
+    }
+    @media (max-width: 600px) {
+        .legal-document {
+            padding: 26px;
+        }
+        .about-maker-heading h2 {
+            font-size: 36px;
+        }
+    }
+}

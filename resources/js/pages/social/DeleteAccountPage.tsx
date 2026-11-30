@@ -1,5 +1,5 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/modules/social/FieldError';
 import type { SocialProps } from '@/modules/social/types';
@@ -37,12 +37,17 @@ export function DeleteAccountPage() {
                         This is not a pause button.
                     </p>
                     <h2 id="delete-title">Delete your account?</h2>
-                    <p>
-                        This permanently deletes your Plaat Club account and
-                        imported collection. Your comments, appreciations,
-                        friendships and notifications go too — including your
-                        comments on other people’s records.
-                    </p>
+                    <p>This permanently deletes your Plaat Club:</p>
+                    <ul className="delete-consequences">
+                        <li>Your account and imported collection.</li>
+                        <li>
+                            Your comments, including those on other people’s
+                            records.
+                        </li>
+                        <li>
+                            Your appreciations, friendships and notifications.
+                        </li>
+                    </ul>
                     <p className="delete-discogs-note">
                         Your records on Discogs stay exactly where they are. We
                         won’t change or delete anything there.
@@ -88,22 +93,23 @@ export function DeleteAccountPage() {
                             id="delete-error"
                             message={form.errors.confirmation}
                         />
-                        <Link className="button delete-keep" href="/settings">
-                            <ArrowLeft size={18} />
-                            Keep my account
-                        </Link>
-                        <button
-                            className="button delete-permanent"
-                            disabled={
-                                form.processing ||
-                                form.data.confirmation !== user.handle
-                            }
-                        >
-                            <Trash2 size={18} />
-                            {form.processing
-                                ? 'Deleting account…'
-                                : 'Permanently delete account'}
-                        </button>
+                        <div className="delete-actions">
+                            <button
+                                className="button delete-permanent"
+                                disabled={
+                                    form.processing ||
+                                    form.data.confirmation !== user.handle
+                                }
+                            >
+                                <Trash2 size={18} aria-hidden="true" />
+                                {form.processing
+                                    ? 'Deleting account…'
+                                    : 'Delete my account'}
+                            </button>
+                            <Link className="delete-cancel" href="/settings">
+                                Cancel
+                            </Link>
+                        </div>
                     </form>
                 </section>
             </div>

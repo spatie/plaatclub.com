@@ -3,6 +3,7 @@ import { Head } from '@inertiajs/react';
 import { FeaturedLists } from '@/modules/lists/FeaturedLists';
 import { HeroArtwork } from '@/modules/social/HeroArtwork';
 import type { HomeProps } from '@/modules/social/types';
+import '../../../css/community.css';
 
 export function HomePage({ artwork, featuredLists }: HomeProps) {
     return (

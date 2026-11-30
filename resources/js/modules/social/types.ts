@@ -133,6 +133,7 @@ export type RecordProps = {
             publicId: string;
             name: string;
             visibility: Visibility;
+            count: number;
             containsRecord: boolean;
         }[];
         commentsEnabled: boolean;
@@ -155,6 +156,8 @@ export type Notifications = {
         text: string;
         record: { title: string; artist: string; cover: string } | null;
         url: string;
+        createdAt: string;
+        timeAgo: string;
         unread: boolean;
         canRespond: boolean;
     }>;

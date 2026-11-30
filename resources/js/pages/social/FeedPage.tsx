@@ -7,6 +7,7 @@ import { FeedShelf } from '@/modules/social/FeedShelf';
 import { ImportStatus } from '@/modules/social/ImportStatus';
 import { ImportedShelf } from '@/modules/social/ProfileShelf';
 import type { FeedProps, SocialProps } from '@/modules/social/types';
+import '../../../css/community.css';
 
 export function FeedPage({ friends, importRecords }: FeedProps) {
     const { auth } = usePage<SocialProps>().props;

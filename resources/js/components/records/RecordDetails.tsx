@@ -14,12 +14,14 @@ import type {
 
 export function RecordDetails({
     actions,
+    compactFacts = false,
     record: summary,
     onArtist,
     titleId,
     details: record,
 }: {
     actions?: ReactNode;
+    compactFacts?: boolean;
     record: CollectionRecordSummary;
     details: CollectionRecord;
     onArtist?: (artist: string) => void;
@@ -60,9 +62,26 @@ export function RecordDetails({
                         ? `Released ${formatReleaseDate(record.originalReleaseDate ?? String(record.originalYear))}`
                         : 'Original year unknown'}
                 </span>
-                <span>{record.genres.join(' / ')}</span>
+                {record.genres.length > 0 && (
+                    <span>{record.genres.join(' / ')}</span>
+                )}
+                {compactFacts && addedDate && (
+                    <span>
+                        Added{' '}
+                        <time dateTime={addedDate}>
+                            {new Date(
+                                `${addedDate}T12:00:00Z`,
+                            ).toLocaleDateString('en-GB', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                                timeZone: 'Europe/Brussels',
+                            })}
+                        </time>
+                    </span>
+                )}
             </div>
-            {addedDate && (
+            {!compactFacts && addedDate && (
                 <p className="record-collection-date">
                     Added to collection ·{' '}
                     <time dateTime={addedDate}>

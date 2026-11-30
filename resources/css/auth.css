@@ -1,11 +1,18 @@
 @scope (.social-app.auth-page) {
     :scope {
-        --page-color: #f5442a;
-        --page-accent: #dbee8d;
+        --page-color: var(--red);
+        --page-accent: var(--acid);
+    }
+    :scope:has([data-auth-mode='forgot']) {
+        --page-color: var(--cream);
+    }
+    :scope:has(.auth-panel input[aria-invalid='true']) .errors {
+        display: none;
     }
     .page {
         max-width: none;
         padding-top: 0;
+        padding-bottom: 0;
         overflow: clip;
     }
     .auth-layout {
@@ -17,6 +24,15 @@
         align-items: center;
         min-height: 760px;
         padding-block: 40px;
+    }
+    .auth-layout[data-auth-mode='forgot'],
+    .auth-layout[data-auth-mode='verify'] {
+        min-height: 706px;
+    }
+    .auth-layout:has(input[aria-invalid='true']) {
+        min-height: 706px;
+        align-items: start;
+        padding-block: 28px 40px;
     }
     .auth-layout::before {
         content: '';
@@ -35,7 +51,51 @@
         padding: 36px 40px;
         background: var(--cream);
         box-shadow: 8px 10px 0 var(--ink);
-        transform: rotate(1deg);
+        transform: none;
+    }
+    [data-auth-mode='forgot'] .auth-panel {
+        border: 1px solid var(--ink);
+    }
+    .auth-panel input {
+        height: 50px;
+        min-height: 50px;
+        border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+        border-radius: 0;
+        padding: 12px 14px;
+    }
+    .auth-panel input[aria-invalid='true'] {
+        border: 2px solid #88200e;
+    }
+    .auth-panel .button {
+        min-height: 48px;
+    }
+    .auth-panel p {
+        text-wrap: pretty;
+    }
+    .auth-panel .lede {
+        font-size: 17px;
+        line-height: 1.55;
+        margin-bottom: 14px;
+    }
+    .email-address {
+        background: var(--acid);
+        padding: 1px 5px;
+        overflow-wrap: anywhere;
+        box-decoration-break: clone;
+    }
+    .auth-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px 28px;
+        margin-top: 28px;
+    }
+    .auth-actions .text-button {
+        min-height: 44px;
+        font-size: 15px;
+    }
+    .auth-actions form {
+        margin: 0;
     }
     .auth-slip-heading {
         display: flex;
@@ -56,10 +116,18 @@
         font-size: clamp(58px, 6vw, 88px);
         margin-bottom: 20px;
     }
+    @media (min-width: 901px) {
+        .auth-layout:has(input[aria-invalid='true']) .auth-panel h1 {
+            font-size: 64px;
+            line-height: 0.9;
+            margin-bottom: 12px;
+        }
+    }
     .auth-introduction {
-        max-width: 30ch;
+        max-width: 36ch;
         font-size: 16px;
         margin-bottom: 28px;
+        text-wrap: pretty;
     }
     .auth-panel .stack {
         gap: 17px;
@@ -90,12 +158,28 @@
         flex-wrap: wrap;
         justify-content: space-between;
         gap: 12px;
-        margin-top: 24px;
+        margin-top: 16px;
         font-size: 15px;
+    }
+    .auth-links a,
+    .auth-panel > p:last-child a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
     }
     .auth-panel > p:last-child {
         font-size: 15px;
         margin: 24px 0 0;
+    }
+    .auth-panel > .auth-back:last-child {
+        margin-top: 16px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    @media (min-width: 601px) {
+        [data-auth-mode='register'] .auth-slip-heading {
+            display: none;
+        }
     }
     .auth-panel > form:not(.stack) {
         margin-top: 20px;
@@ -193,8 +277,9 @@
     @media (max-width: 900px) {
         .auth-layout {
             grid-template-columns: minmax(0, 1fr);
-            min-height: 0;
+            min-height: calc(100svh - var(--site-header-height));
             padding-top: 100px;
+            align-items: start;
         }
         .auth-layout::before {
             display: none;
@@ -225,6 +310,9 @@
         }
         .auth-panel h1 {
             font-size: 62px;
+        }
+        .auth-panel .auth-introduction {
+            text-wrap: balance;
         }
         .floating-sleeve {
             width: 140px;

@@ -57,6 +57,7 @@
         --acid: #dbee8d;
         --cream: #fff0cf;
         --lilac: #c9b8ef;
+        --muted: #514e40;
         --page-color: var(--cream);
         --page-accent: var(--red);
         min-height: 100svh;
@@ -68,9 +69,12 @@
             sans-serif;
         font-synthesis: none;
     }
-    :scope.home-page,
-    :scope.feed-page {
+    :scope.home-page {
         --page-color: var(--red);
+        --page-accent: var(--acid);
+    }
+    :scope.feed-page {
+        --page-color: var(--cream);
         --page-accent: var(--acid);
     }
     :scope.collection-page {
@@ -79,13 +83,7 @@
     }
     :scope.collection-page,
     :scope.feed-page:has(.profile-record-room) {
-        background-image: repeating-linear-gradient(
-            155deg,
-            transparent 0 680px,
-            color-mix(in srgb, var(--page-accent) 32%, var(--page-color)) 680px
-                1360px,
-            transparent 1360px 2040px
-        );
+        background-image: none;
     }
     :scope.explore-page {
         --page-color: var(--lilac);
@@ -177,6 +175,7 @@
             sans-serif;
         letter-spacing: -1.5px;
         white-space: nowrap;
+        text-decoration: none;
     }
     .brand-mark,
     .auth-slip-record {
@@ -340,14 +339,14 @@
         inset: 85px 4.5vw auto auto;
         margin: 0;
         border: 1px solid var(--ink);
-        background: #fff0cff5;
+        border-radius: 12px;
+        background: var(--cream);
         color: var(--ink);
-        backdrop-filter: blur(20px);
-        box-shadow: 7px 9px 0 #20201633;
+        box-shadow: 4px 5px 0 var(--ink);
         max-height: calc(100dvh - 110px);
     }
     .account-popover {
-        padding: 8px;
+        padding: 8px 0;
         min-width: 220px;
         overscroll-behavior: contain;
     }
@@ -357,11 +356,17 @@
         width: 100%;
         align-items: center;
         gap: 12px;
-        padding: 14px;
+        min-height: 44px;
+        padding: 10px 20px;
         border: 0;
         text-align: left;
         background: transparent;
         font-size: 16px;
+    }
+    .account-popover > button:last-child {
+        margin-top: 8px;
+        padding-top: 18px;
+        border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
     }
     .account-popover [aria-current] {
         background: var(--acid);
@@ -372,9 +377,9 @@
         }
     }
     .notifications-popover {
-        width: min(420px, calc(100vw - 32px));
+        width: min(448px, calc(100vw - 40px));
         padding: 0;
-        overflow: hidden;
+        overflow: visible;
     }
     .notifications-popover:popover-open {
         display: flex;
@@ -384,54 +389,89 @@
         .account-popover {
             position-anchor: --account;
             top: calc(anchor(bottom) + 12px);
-            right: max(16px, anchor(right));
+            right: max(20px, anchor(right));
+            position-try-fallbacks: flip-inline;
         }
         .notifications-popover {
             position-anchor: --notifications;
             top: calc(anchor(bottom) + 12px);
-            right: max(16px, anchor(right));
+            right: max(20px, anchor(right));
             max-height: min(600px, calc(100dvh - anchor(bottom) - 32px));
         }
+    }
+    .notifications-popover::before {
+        content: '';
+        position: absolute;
+        top: -7px;
+        right: 16px;
+        width: 12px;
+        height: 12px;
+        transform: rotate(45deg);
+        border-top: 1px solid var(--ink);
+        border-left: 1px solid var(--ink);
+        background: var(--cream);
+    }
+    :scope:has(.notifications-popover:popover-open) .notifications-trigger {
+        border-color: var(--ink);
+        background: var(--cream);
     }
     .notifications-heading {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 20px;
-        background: var(--lilac);
+        gap: 12px;
+        padding: 14px 14px 14px 20px;
         border-bottom: 1px solid;
     }
     .notifications-heading h2 {
         margin: 0;
-        font-size: 34px;
+        font-size: 28px;
+    }
+    .notifications-heading-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .notifications-heading .text-button {
+        min-height: 44px;
+        font-size: 14px;
+        text-decoration: underline;
+        white-space: nowrap;
     }
     .notifications-close {
         width: 44px;
         height: 44px;
         flex: none;
+        display: grid;
+        place-items: center;
         border: 1px solid;
         border-radius: 50%;
         background: transparent;
         font-size: 24px;
     }
     .notifications-content {
+        min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
+        border-radius: 0 0 12px 12px;
     }
     .notifications-content > .text-button {
         margin: 16px 20px;
     }
-    .notifications-popover :is(a, .text-button) {
+    .notifications-content :is(a, .text-button) {
         text-decoration: none;
     }
     .notification-item {
         border-top: 1px solid #20201633;
     }
+    .notification-item:first-child {
+        border-top: 0;
+    }
     .notification-item > a {
         display: flex;
-        align-items: start;
+        align-items: center;
         gap: 14px;
-        padding: 20px;
+        padding: 16px 20px;
     }
     @media (hover: hover) and (pointer: fine) {
         .notification-item > a:hover {
@@ -440,8 +480,8 @@
     }
     .notification-item > a > img,
     .notification-avatar {
-        width: 48px;
-        height: 48px;
+        width: 44px;
+        height: 44px;
         flex: none;
         object-fit: cover;
     }
@@ -450,15 +490,42 @@
         place-items: center;
         border: 1px solid;
         border-radius: 50%;
+        background: var(--lilac);
     }
     .notification-copy {
         display: grid;
-        gap: 4px;
-        font-size: 15px;
+        min-width: 0;
+        gap: 2px;
+        font-size: 14px;
+        line-height: 1.6;
         overflow-wrap: anywhere;
     }
+    .notification-copy .muted,
+    .notification-time {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+    .notification-time {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        white-space: nowrap;
+    }
+    .notification-dot {
+        width: 8px;
+        height: 8px;
+        border: 1px solid var(--ink);
+        border-radius: 50%;
+        background: var(--red);
+    }
+    .notification-item.read .notification-dot {
+        visibility: hidden;
+    }
     .notification-actions {
-        padding: 0 20px 20px 82px;
+        padding: 0 20px 16px 78px;
     }
     .notifications-empty,
     .notification-pagination {
@@ -466,6 +533,70 @@
     }
     .notifications-empty {
         margin: 0;
+        padding: 32px 24px;
+        text-align: center;
+    }
+    .notifications-empty p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+    }
+    .notifications-empty .button {
+        margin-top: 20px;
+    }
+    .notification-skeleton {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 92px;
+        padding: 16px 20px;
+        border-top: 1px solid #20201633;
+    }
+    .notification-skeleton:first-child {
+        border-top: 0;
+    }
+    .notification-skeleton-avatar,
+    .notification-skeleton-copy span,
+    .notification-skeleton-time {
+        background: color-mix(in srgb, var(--ink) 12%, var(--cream));
+    }
+    .notification-skeleton-avatar {
+        width: 44px;
+        height: 44px;
+        flex: none;
+        border-radius: 50%;
+    }
+    .notification-skeleton-copy {
+        display: grid;
+        flex: 1;
+        gap: 8px;
+    }
+    .notification-skeleton-copy span {
+        height: 12px;
+    }
+    .notification-skeleton-copy span:last-child {
+        width: 70%;
+    }
+    .notification-skeleton-time {
+        width: 48px;
+        height: 10px;
+    }
+    @media (max-width: 600px) {
+        .notifications-heading {
+            flex-wrap: wrap;
+        }
+        .notifications-heading-actions {
+            margin-left: auto;
+        }
+        .notification-item > a {
+            flex-wrap: wrap;
+        }
+        .notification-copy {
+            flex: 1;
+        }
+        .notification-time {
+            margin-left: 58px;
+        }
     }
     .page {
         position: relative;
@@ -495,7 +626,7 @@
     :scope.home-page .page::before,
     :scope.auth-page .page::before,
     :scope.collection-page .page::before,
-    :scope.feed-page:has(.profile-record-room) .page::before {
+    :scope.feed-page .page::before {
         display: none;
     }
     h1,
@@ -896,8 +1027,55 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 10px 20px;
-        margin: 22px 0;
+        margin: 0 0 32px;
         font-size: 15px;
+    }
+    .import-progress {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .import-progress progress {
+        appearance: none;
+        width: 240px;
+        height: 12px;
+        overflow: hidden;
+        border: 1px solid var(--ink);
+        border-radius: 0;
+        background: var(--cream);
+        accent-color: var(--ink);
+    }
+    .import-progress progress::-webkit-progress-bar {
+        background: var(--cream);
+    }
+    .import-progress progress::-webkit-progress-value {
+        background: var(--ink);
+    }
+    .import-progress progress::-moz-progress-bar {
+        background: var(--ink);
+    }
+    .import-failed {
+        padding: 24px;
+        border: 1px solid var(--ink);
+        background: var(--cream);
+    }
+    .import-message {
+        flex-basis: 100%;
+        max-width: 65ch;
+        text-wrap: pretty;
+    }
+    .import-message p {
+        margin: 0;
+    }
+    .import-message p + p {
+        margin-top: 8px;
+    }
+    .import-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px 24px;
     }
     .import-confirmation {
         display: inline-flex;

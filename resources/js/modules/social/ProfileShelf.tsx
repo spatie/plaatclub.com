@@ -32,6 +32,7 @@ export function ProfileShelf({
     const [activeGroup, setActiveGroup] = useState<string | null>(browse.group);
     const basePath = page.url.split(/[?#]/)[0];
     const hasIndex = browse.mode !== 'recent' && groups.length > 0;
+    const groupCounts = new Map(groups.map(({ name, count }) => [name, count]));
 
     useEffect(() => setQuery(browse.query), [browse.query]);
     useEffect(() => {
@@ -239,9 +240,26 @@ export function ProfileShelf({
                                     }
                                 >
                                     <h2 className="collection-section">
-                                        {browse.mode === 'recent'
-                                            ? formatReleaseDate(section)
-                                            : section}
+                                        <span>
+                                            {browse.mode === 'recent'
+                                                ? formatReleaseDate(section)
+                                                : section}
+                                        </span>
+                                        {browse.mode !== 'recent' &&
+                                            groupCounts.has(section) && (
+                                                <span className="section-count">
+                                                    {groupCounts
+                                                        .get(section)
+                                                        ?.toLocaleString(
+                                                            'en-US',
+                                                        )}{' '}
+                                                    {groupCounts.get(
+                                                        section,
+                                                    ) === 1
+                                                        ? 'record'
+                                                        : 'records'}
+                                                </span>
+                                            )}
                                     </h2>
                                     <div className="catalog-grid">
                                         {groupRecords.map((record) => (

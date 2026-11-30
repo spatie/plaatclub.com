@@ -1,12 +1,14 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 
+import '../../../css/community.css';
+
 export function InviteFriendsPage() {
     const form = useForm({ email: '' });
 
     return (
         <>
             <Head title="Invite a friend" />
-            <div className="page-heading">
+            <div className="page-heading invite-heading">
                 <p className="page-eyebrow">Good records. Better company.</p>
                 <h1>Bring your people.</h1>
             </div>
@@ -21,6 +23,7 @@ export function InviteFriendsPage() {
                     className="stack"
                     onSubmit={(event) => {
                         event.preventDefault();
+                        if (form.processing) return;
                         form.post('/friends/invite', {
                             onSuccess: () => form.reset(),
                         });
@@ -57,7 +60,7 @@ export function InviteFriendsPage() {
                         <Link href="/friends/manage">Back to friends</Link>
                     </div>
                 </form>
-                <p>
+                <p className="community-privacy-note">
                     Invitations last seven days. You can send a reminder after a
                     day. Your collection’s privacy stays exactly as you set it.
                 </p>

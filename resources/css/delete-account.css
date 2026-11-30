@@ -1,11 +1,11 @@
 @scope (.social-app.delete-account-page) {
     :scope {
-        --page-color: #f5442a;
-        --page-accent: #dbee8d;
+        --page-color: var(--cream);
+        --page-accent: var(--acid);
     }
     .page {
         max-width: none;
-        padding: 0;
+        padding: 0 4.5vw;
     }
     .delete-account-stage {
         position: relative;
@@ -14,8 +14,7 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
         align-items: center;
         gap: 4vw;
-        min-height: calc(100svh - var(--site-header-height));
-        padding: 40px 6vw 70px;
+        padding: 36px 12px 96px 0;
         overflow: clip;
     }
     .delete-account-stage::before {
@@ -34,7 +33,7 @@
     .delete-account-intro {
         position: relative;
         align-self: start;
-        padding-top: 20px;
+        padding-top: 0;
     }
     .delete-account-intro h1 {
         position: relative;
@@ -49,9 +48,9 @@
         position: relative;
         display: grid;
         place-items: center;
-        width: min(32vw, 410px);
+        width: min(28vw, 360px);
         aspect-ratio: 1;
-        margin: -35px 0 -100px 15%;
+        margin: 16px 0 0 12%;
         border-radius: 50%;
         background: repeating-radial-gradient(
             circle,
@@ -87,29 +86,68 @@
     .delete-confirmation {
         padding: 32px;
         background: var(--cream);
+        border: 1px solid var(--ink);
         box-shadow: 9px 12px 0 var(--ink);
-        transform: rotate(1deg);
     }
     .delete-confirmation h2 {
-        font-size: clamp(38px, 4vw, 54px);
-        margin: 16px 0 24px;
+        font-size: 48px;
+        margin: 12px 0 20px;
     }
     .delete-confirmation p {
         margin-bottom: 20px;
+        text-wrap: pretty;
+    }
+    .delete-confirmation .delete-eyebrow,
+    .delete-account-intro .delete-eyebrow {
+        margin: 0;
+    }
+    .delete-consequences {
+        padding-left: 24px;
+        margin: 0 0 24px;
+        list-style: disc;
+    }
+    .delete-consequences li + li {
+        margin-top: 8px;
     }
     .delete-discogs-note {
-        padding-left: 16px;
-        border-left: 4px solid var(--ink);
+        padding: 14px 16px;
+        background: var(--acid);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .delete-confirmation .stack {
+        gap: 0;
+    }
+    .delete-confirmation input {
+        min-height: 50px;
+        height: 50px;
+        border-radius: 0;
+        padding: 12px 14px;
+        border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+    }
+    .delete-confirmation input[aria-invalid='true'] {
+        border: 2px solid #88200e;
     }
     .delete-warning {
         font-size: 14px;
+        color: #514e40;
+        margin: 8px 0 24px;
     }
-    .delete-keep {
-        background: var(--acid);
-        color: var(--ink);
-        border: 1px solid;
+    .delete-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px 24px;
+    }
+    .delete-cancel {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        text-decoration: underline;
+        text-underline-offset: 5px;
     }
     .delete-permanent {
+        min-height: 48px;
         background: var(--red);
         color: var(--ink);
         border: 1px solid;
@@ -119,10 +157,13 @@
         text-align: center;
     }
     @media (max-width: 900px) {
+        .page {
+            padding: 0 5vw;
+        }
         .delete-account-stage {
             grid-template-columns: minmax(0, 1fr);
             gap: 28px;
-            padding: 24px 6vw 50px;
+            padding: 24px 0 50px;
         }
         .delete-account-intro h1 {
             font-size: clamp(84px, 16vw, 140px);

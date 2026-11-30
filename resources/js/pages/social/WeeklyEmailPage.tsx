@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 
 import type { SocialProps } from '@/modules/social/types';
+import '../../../css/account-editorial.css';
 
 export function WeeklyEmailPage({ emailHtml }: { emailHtml: string }) {
     const user = usePage<SocialProps>().props.auth.user;
@@ -61,7 +62,7 @@ export function WeeklyEmailPage({ emailHtml }: { emailHtml: string }) {
                     <iframe
                         title="Example Sunday Morning email: three new records from Alex and Robin"
                         srcDoc={emailHtml}
-                        sandbox=""
+                        sandbox="allow-same-origin"
                     />
                 </figure>
             </div>

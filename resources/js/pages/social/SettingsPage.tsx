@@ -1,4 +1,5 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Check } from 'lucide-react';
 
 import { CollectionSharing } from '@/modules/social/CollectionSharing';
 import { DiscogsConnectButton } from '@/modules/social/DiscogsConnectButton';
@@ -6,9 +7,11 @@ import { FieldError } from '@/modules/social/FieldError';
 import { ImportStatus } from '@/modules/social/ImportStatus';
 import { SocialSwitch } from '@/modules/social/SocialSwitch';
 import type { SocialProps } from '@/modules/social/types';
+import '../../../css/account-editorial.css';
 
 export function SettingsPage() {
-    const { auth, csrfToken, googleEnabled } = usePage<SocialProps>().props;
+    const { auth, csrfToken, googleEnabled, flash } =
+        usePage<SocialProps>().props;
     const user = auth.user!;
     const form = useForm({
         name: user.name,
@@ -20,10 +23,26 @@ export function SettingsPage() {
     return (
         <>
             <Head title="Your preferences" />
+            {Object.keys(form.errors).length > 0 && (
+                <div className="settings-error-summary" role="alert">
+                    Your preferences weren’t saved.{' '}
+                    {form.errors.name && (
+                        <a href="#name">Check your display name.</a>
+                    )}{' '}
+                    {form.errors.handle && (
+                        <a href="#handle">Check your username.</a>
+                    )}
+                </div>
+            )}
             <div className="page-heading">
                 <h1>Settings</h1>
             </div>
-            <div className="settings-layout">
+            <div
+                className="settings-layout"
+                data-preferences-saved={
+                    flash.status === 'Your preferences have been saved.'
+                }
+            >
                 <section className="panel settings-sheet">
                     <h2>Profile & privacy</h2>
                     <form
@@ -82,15 +101,15 @@ export function SettingsPage() {
                                 maxLength={30}
                                 required
                             />
+                            <FieldError
+                                id="handle-error"
+                                message={form.errors.handle}
+                            />
                             <small id="handle-help">
                                 3–30 letters, numbers or underscores. Changing
                                 this also changes your profile link.
                             </small>
                         </label>
-                        <FieldError
-                            id="handle-error"
-                            message={form.errors.handle}
-                        />
                         <SocialSwitch
                             checked={form.data.comments_enabled}
                             label="Allow comments on my records"
@@ -112,9 +131,24 @@ export function SettingsPage() {
                                 Preview the weekly email ↗
                             </Link>
                         </div>
-                        <button className="button" disabled={form.processing}>
-                            {form.processing ? 'Saving…' : 'Save preferences'}
-                        </button>
+                        <div className="settings-save">
+                            <button
+                                className="button"
+                                disabled={form.processing}
+                            >
+                                {form.processing
+                                    ? 'Saving…'
+                                    : 'Save preferences'}
+                            </button>
+                            {(form.recentlySuccessful ||
+                                flash.status ===
+                                    'Your preferences have been saved.') && (
+                                <span className="settings-saved" role="status">
+                                    <Check size={16} aria-hidden="true" />
+                                    Preferences saved
+                                </span>
+                            )}
+                        </div>
                     </form>
                     <div className="settings-sharing">
                         <h3>Who can see your collection?</h3>
@@ -177,7 +211,7 @@ export function SettingsPage() {
                                         account to resume.
                                     </p>
                                     <button
-                                        className="button secondary"
+                                        className="text-button"
                                         disabled={connection.processing}
                                         onClick={() =>
                                             connection.delete('/discogs')
@@ -189,6 +223,7 @@ export function SettingsPage() {
                             </>
                         ) : (
                             <>
+                                <p>Not connected</p>
                                 <p>
                                     Connect your Discogs account to import your
                                     collection. We never ask for your Discogs
@@ -231,7 +266,7 @@ export function SettingsPage() {
                                         required
                                     />
                                 </label>
-                                <button className="button secondary google-button">
+                                <button className="button google-button">
                                     Connect Google
                                 </button>
                             </form>

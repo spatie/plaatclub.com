@@ -710,7 +710,9 @@ it('saves visible foreign releases independently of source copies and exposes on
     expect($list->entries()->count())->toBe(1);
     $this->get(route('shelf.record', $copy))->assertInertia(fn (Assert $page) => $page
         ->where('record.lists.0.publicId', $empty->public_id)->where('record.lists.0.containsRecord', false)
-        ->where('record.lists.1.publicId', $list->public_id)->where('record.lists.1.containsRecord', true));
+        ->where('record.lists.0.count', 0)
+        ->where('record.lists.1.publicId', $list->public_id)->where('record.lists.1.containsRecord', true)
+        ->where('record.lists.1.count', 1));
     $this->post('/lists', ['name' => 'From foreign release', 'copyId' => $copy->id])->assertRedirect($copy->url(false));
     expect(RecordList::query()->latest('id')->first()->entries()->sole()->collection_record_id)->toBeNull();
     $collector->update(['visibility' => 'only_me']);

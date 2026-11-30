@@ -193,6 +193,8 @@ class SocialController extends Controller
                 'url' => $notification->record
                     ? $notification->record->url(false).($notification->kind === 'comment' ? '#comments' : '')
                     : route('friends.manage', absolute: false),
+                'createdAt' => $notification->created_at->toIso8601String(),
+                'timeAgo' => $notification->created_at->diffForHumans(),
                 'unread' => $notification->read_at === null,
                 'canRespond' => $notification->kind === 'friend_request' && $pendingSenders->contains($notification->actor_id),
             ])->all()),

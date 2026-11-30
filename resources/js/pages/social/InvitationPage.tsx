@@ -1,7 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 
+import { Avatar } from '@/modules/social/Avatar';
 import { FriendActions } from '@/modules/social/FriendActions';
 import type { Person, SocialProps } from '@/modules/social/types';
+import '../../../css/community.css';
 
 type InvitationProps = {
     sender: Person;
@@ -25,12 +27,15 @@ export function InvitationPage({
     return (
         <>
             <Head title="You’re invited to Plaat Club" />
-            <div className="page-heading">
+            <div className="page-heading invitation-heading">
                 <p className="page-eyebrow">Good records. Better company.</p>
                 <h1>You’re on the list.</h1>
             </div>
-            <section className="panel stack">
-                <h2>{sender.name} invited you to Plaat Club</h2>
+            <section className="panel stack invitation-panel">
+                <div className="invitation-identity">
+                    <Avatar className="feed-avatar" person={sender} />
+                    <h2>{sender.name} invited you to Plaat Club</h2>
+                </div>
                 <p>
                     @{sender.handle} would love to share the joy of collecting
                     with you.
@@ -103,7 +108,7 @@ export function InvitationPage({
                     </p>
                 )}
                 {user && <Link href="/friends">Go to friends</Link>}
-                <p>
+                <p className="community-privacy-note">
                     Becoming friends never changes your collection’s visibility.
                     Collections set to Only me stay private.
                 </p>

@@ -11,17 +11,20 @@ export function FriendActions({
 }) {
     const form = useForm({ action: '' });
     return (
-        <div className="actions">
+        <div className="actions friend-actions">
             {actions.map((action) => (
                 <button
                     className={
-                        action.value === 'unfriend' || action.value === 'cancel'
+                        action.value === 'unfriend' ||
+                        action.value === 'cancel' ||
+                        action.value === 'decline'
                             ? 'text-button'
-                            : `button ${action.value === 'decline' ? 'secondary' : ''}`
+                            : 'button'
                     }
                     key={action.value}
                     disabled={form.processing}
                     onClick={() => {
+                        if (form.processing) return;
                         form.transform(() => ({ action: action.value }));
                         form.post(`/friends/${personId}`, {
                             preserveScroll: true,
