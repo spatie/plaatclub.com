@@ -196,7 +196,7 @@
         min-width: 0;
     }
     .collection-stream .catalog-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
     }
     .collection-stream .catalog-grid:empty {
         display: none;
@@ -760,6 +760,9 @@
         }
     }
     @media (max-width: 900px) {
+        .collection-stream .catalog-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
         .collection-controls {
             align-items: stretch;
             gap: 16px;
