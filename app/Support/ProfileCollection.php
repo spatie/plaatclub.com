@@ -18,6 +18,8 @@ class ProfileCollection
     /** @var list<array{name: string, count: int, offset: int}>|null */
     protected ?array $groups = null;
 
+    protected int $perPage = 36;
+
     public function __construct(protected User $user, protected Request $request) {}
 
     /** @return array{mode: string, group: ?string, query: string} */
@@ -64,22 +66,38 @@ class ProfileCollection
     /** @return LengthAwarePaginator<int, non-empty-array<string, mixed>> */
     public function records(): LengthAwarePaginator
     {
-        $groups = $this->groups();
-        $total = array_sum(array_column($groups, 'count'));
-        $perPage = 36;
-        $offset = collect($groups)->firstWhere('name', $this->state()['group'])['offset'] ?? 0;
-        $page = $this->request->has('recordsPage') ? max(1, $this->request->integer('recordsPage')) : intdiv($offset, $perPage) + 1;
-        $page = min($page, max(1, (int) ceil($total / $perPage)));
-        $slice = $this->entries(($page - 1) * $perPage, $perPage);
+        $total = array_sum(array_column($this->groups(), 'count'));
+        $page = $this->currentPage();
+        $slice = $this->entries(($page - 1) * $this->perPage, $this->perPage);
         $copies = $this->user->records()->whereIn('id', array_column($slice, 'copyId'))
             ->with('user')->get(['id', 'public_id', 'user_id', 'instance_id', 'discogs_release_id', 'added_at'])->keyBy('id');
         $summaries = app(RecordCollection::class)->profileSummaries(array_map(fn (array $entry) => $copies->get($entry['copyId']), $slice));
         $items = array_map(fn (array $summary, array $entry) => [...$summary, 'section' => $entry['section'], 'key' => $entry['key']], $summaries, $slice);
 
-        return new LengthAwarePaginator($items, $total, $perPage, $page, [
+        return new LengthAwarePaginator($items, $total, $this->perPage, $page, [
             'path' => $this->request->url(), 'pageName' => 'recordsPage',
             'query' => $this->request->only(['mode', 'q', 'group']),
         ]);
+    }
+
+    /** @return list<array{cover: string}> */
+    public function previewRecords(): array
+    {
+        $entries = $this->entries(($this->currentPage() - 1) * $this->perPage, 5);
+        $copies = $this->user->records()->whereIn('id', array_column($entries, 'copyId'))
+            ->get(['id', 'discogs_release_id'])->keyBy('id');
+
+        return array_map(fn (array $entry) => ['cover' => $copies[$entry['copyId']]->release->cover ?? ''], $entries);
+    }
+
+    protected function currentPage(): int
+    {
+        $groups = $this->groups();
+        $total = array_sum(array_column($groups, 'count'));
+        $offset = collect($groups)->firstWhere('name', $this->state()['group'])['offset'] ?? 0;
+        $page = $this->request->has('recordsPage') ? max(1, $this->request->integer('recordsPage')) : intdiv($offset, $this->perPage) + 1;
+
+        return min($page, max(1, (int) ceil($total / $this->perPage)));
     }
 
     /** @return list<int> */
