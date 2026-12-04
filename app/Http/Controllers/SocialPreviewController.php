@@ -6,9 +6,11 @@ use App\Models\CollectionRecord;
 use App\Models\RecordList;
 use App\Models\RecordListEntry;
 use App\Models\User;
+use App\Support\ProfileCollection;
 use App\Support\RecordShareImage;
 use App\Support\SocialPreview;
 use Closure;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
@@ -20,13 +22,16 @@ class SocialPreviewController extends Controller
         return $this->image(['home', SocialPreview::HOME_IMAGE_VERSION], fn () => $image->renderHome());
     }
 
-    public function collection(User $user, RecordShareImage $image): Response
+    public function collection(Request $request, User $user, RecordShareImage $image): Response
     {
         abort_unless($user->canViewCollection(null), 404);
 
-        $records = array_values($user->records()->orderByDesc('added_at')->orderByDesc('id')->limit(5)->get()
-            ->map(fn (CollectionRecord $record) => Arr::only($record->payload, ['cover']))->all());
+        $collection = new ProfileCollection($user, $request);
+        $records = $collection->previewRecords();
         $title = "{$user->name}’s collection";
+        if ($collection->state()['query'] !== '') {
+            $title = "{$collection->state()['query']} · {$title}";
+        }
         $subtitle = "@{$user->handle} / Plaat Club";
 
         return $this->image([$title, $subtitle, $records], fn () => $image->renderClub($title, $subtitle, $records));

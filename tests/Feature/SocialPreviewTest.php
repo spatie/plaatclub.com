@@ -2,6 +2,7 @@
 
 use App\Actions\Collections\StoreCollectionRecordAction;
 use App\Models\RecordList;
+use App\Support\RecordCollection;
 use App\Support\RecordShareImage;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
@@ -20,8 +21,76 @@ it('renders crawler-visible homepage and public collection previews with canonic
     $this->get('/people/previewcollector?mode=artist')
         ->assertOk()
         ->assertSee('property="og:title" content="Previewcollector’s collection"', false)
-        ->assertSee('property="og:image" content="'.url('/share/collections/previewcollector.jpg').'"', false)
-        ->assertSee('rel="canonical" href="'.url('/previewcollector').'"', false);
+        ->assertSee('property="og:image" content="'.e(url('/share/collections/previewcollector.jpg?mode=artist')).'"', false)
+        ->assertSee('rel="canonical" href="'.e(url('/previewcollector?mode=artist')).'"', false);
+});
+
+it('previews the searched records in the same order as the collection page', function (string $mode, array $positions) {
+    $owner = socialUser('filteredpreview', 'everyone');
+    $snapshot = app(RecordCollection::class)->snapshot();
+    $copies = [];
+    foreach ([1991, 2014, 2008, 2020, 1980, 2000, 2010] as $position => $year) {
+        $payload = [...$snapshot[$position], 'artist' => 'Grouper', 'artists' => ['Grouper'], 'genres' => ['Electronic'], 'originalYear' => $year];
+        $copies[] = app(StoreCollectionRecordAction::class)->execute($owner->records()->make(), [
+            'instance_id' => $position + 1, 'payload' => $payload, 'added_at' => '2026-10-'.(10 + $position).' 12:00:00',
+        ]);
+    }
+    socialRecord($owner, 'Unrelated newest album', date: '2026-11-01 12:00:00');
+    socialRecord(socialUser('otherpreview', 'everyone'), 'Grouper from another collection');
+
+    $query = http_build_query(['mode' => $mode, 'q' => 'Grouper']);
+    $page = $this->get('/filteredpreview?group=&'.$query)->assertOk();
+    $preview = $page->inertiaProps('socialPreview');
+    $imageUrl = url('/share/collections/filteredpreview.jpg?'.$query);
+    expect($preview['image'])->toBe($imageUrl)
+        ->and($preview['url'])->toBe(url('/filteredpreview?'.$query))
+        ->and(array_slice(array_column($page->inertiaProps('records.data'), 'publicId'), 0, 5))
+        ->toBe(array_map(fn (int $position) => $copies[$position]->public_id, $positions));
+    $page->assertSee('property="og:image" content="'.e($imageUrl).'"', false);
+
+    $expected = app(RecordShareImage::class)->renderClub('Grouper · Filteredpreview’s collection', '@filteredpreview / Plaat Club',
+        array_map(fn (int $position) => ['cover' => $copies[$position]->release->cover], $positions));
+    $response = $this->get($imageUrl)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+    expect($response->getContent())->toBe($expected)
+        ->and($response->headers->get('Cache-Control'))->toContain('private', 'no-store');
+    expect($this->get($imageUrl)->assertOk()->getContent())->toBe($expected);
+
+    $empty = $this->get('/share/collections/filteredpreview.jpg?mode='.$mode.'&q=NoMatches')->assertOk();
+    expect($empty->getContent())->toBe(app(RecordShareImage::class)->renderClub('NoMatches · Filteredpreview’s collection', '@filteredpreview / Plaat Club'));
+
+    $copies[$positions[0]]->delete();
+    expect($this->get($imageUrl)->assertOk()->getContent())->not->toBe($expected);
+    $owner->update(['visibility' => 'only_me']);
+    $this->actingAs($owner)->get($imageUrl)->assertNotFound();
+})->with([
+    'recent' => ['recent', [6, 5, 4, 3, 2]],
+    'artist' => ['artist', [3, 1, 6, 2, 5]],
+    'genre' => ['genre', [6, 5, 4, 3, 2]],
+    'decade' => ['decade', [3, 1, 6, 2, 5]],
+]);
+
+it('keeps preview covers on the requested page including group jumps', function () {
+    $owner = socialUser('pagedpreview', 'everyone');
+    $snapshot = app(RecordCollection::class)->snapshot();
+    $copies = [];
+    foreach (range(0, 41) as $position) {
+        $artist = $position < 38 ? 'Alpha' : 'Zulu';
+        $title = sprintf('Album %02d', $position);
+        $payload = [...$snapshot[$position], 'artist' => $artist, 'artists' => [$artist], 'title' => $title, 'displayTitle' => $title, 'originalYear' => 2000];
+        $copies[] = app(StoreCollectionRecordAction::class)->execute($owner->records()->make(), [
+            'instance_id' => $position + 1, 'payload' => $payload, 'added_at' => '2026-10-17 12:00:00',
+        ]);
+    }
+
+    foreach (['mode=artist&group=Zulu' => [36, 37, 38, 39, 40], 'mode=recent&recordsPage=2' => [5, 4, 3, 2, 1]] as $query => $positions) {
+        $page = $this->get('/pagedpreview?'.$query)->assertOk();
+        expect(array_slice(array_column($page->inertiaProps('records.data'), 'publicId'), 0, 5))
+            ->toBe(array_map(fn (int $position) => $copies[$position]->public_id, $positions));
+        $image = $this->get($page->inertiaProps('socialPreview.image'))->assertOk();
+        $expected = app(RecordShareImage::class)->renderClub('Pagedpreview’s collection', '@pagedpreview / Plaat Club',
+            array_map(fn (int $position) => ['cover' => $copies[$position]->release->cover], $positions));
+        expect($image->getContent())->toBe($expected);
+    }
 });
 
 it('previews a public record without publishing notes or credentials', function () {

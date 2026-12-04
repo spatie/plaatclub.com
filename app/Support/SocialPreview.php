@@ -57,11 +57,23 @@ class SocialPreview
 
         $user = $request->route('user');
         if ($user instanceof User && $user->canViewCollection(null)) {
+            $state = (new ProfileCollection($user, $request))->state();
+            $query = array_filter([
+                'mode' => $request->has('mode') ? $state['mode'] : null,
+                'group' => $state['group'],
+                'q' => $state['query'],
+                'recordsPage' => $request->has('recordsPage') ? max(1, $request->integer('recordsPage')) : null,
+            ], fn ($value) => $value !== null && $value !== '');
+            $title = "{$user->name}’s collection";
+            if ($state['query'] !== '') {
+                $title = "{$state['query']} · {$title}";
+            }
+
             return array_replace($preview, [
-                'title' => "{$user->name}’s collection",
+                'title' => $title,
                 'description' => "Explore @{$user->handle}’s record collection on Plaat Club.",
-                'url' => route('profile', $user->handle),
-                'image' => route('socialPreview.collection', $user->handle),
+                'url' => route('profile', ['user' => $user->handle, ...$query]),
+                'image' => route('socialPreview.collection', ['user' => $user->handle, ...$query]),
                 'imageAlt' => "Record sleeves from {$user->name}’s collection on Plaat Club",
             ]);
         }
