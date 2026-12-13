@@ -40,7 +40,7 @@ class DiscogsResponse extends Model
 
         return Arr::only($response, match ($resourceType) {
             'releases' => ['id', 'title', 'year', 'released', 'country', 'artists', 'labels', 'master_id', 'notes', 'extraartists', 'tracklist', 'formats', 'genres', 'styles', 'thumb', 'cover_image'],
-            'masters' => ['id', 'year'],
+            'masters' => ['id', 'year', 'title', 'artists'],
             'artists' => ['id', 'name', 'profile'],
             'labels' => ['id', 'name'],
             default => array_keys($response),

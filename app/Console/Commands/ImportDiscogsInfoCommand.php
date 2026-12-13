@@ -18,19 +18,25 @@ class ImportDiscogsInfoCommand extends Command
 
     public function handle(ImportReleaseInfoAction $importReleaseInfo): int
     {
-        $releaseIds = Release::query()->whereHas('records')
-            ->where(fn ($query) => $query->whereNull('info_imported_at')->orWhereNull('data->discogsTextLinks'))
-            ->orderBy('id')->pluck('id');
+        $releases = Release::query()->whereHas('records')
+            ->where(fn ($query) => $query->whereNull('info_imported_at')->orWhereNull('data->discogsTextLinks')
+                ->orWhereLike('release_notes', '%[m%')->orWhereLike('release_notes', '%[r%')
+                ->orWhereHas('artists', fn ($artists) => $artists->whereLike('profile', '%[m%')->orWhereLike('profile', '%[r%')))
+            ->lazyById(100);
         $legacyIds = array_fill_keys(Release::query()->whereHas('records.user', fn ($query) => $query->where('legacy_owner', true))->pluck('id')->all(), true);
         $imported = 0;
         $legacyChanged = false;
 
         try {
-            foreach ($releaseIds as $releaseId) {
-                $this->info("Importing Discogs information for release {$releaseId}...");
-
+            foreach ($releases as $release) {
+                $releaseId = $release->id;
                 try {
-                    $importReleaseInfo->execute($releaseId);
+                    if (! $release->info_imported_at || ! isset($release->data['discogsTextLinks'])) {
+                        $this->info("Importing Discogs information for release {$releaseId}...");
+                        $importReleaseInfo->execute($releaseId);
+                    } elseif (! $importReleaseInfo->backfillTextLinks($release)) {
+                        continue;
+                    }
                 } catch (ConnectionException|RequestException|DiscogsRateLimitException $exception) {
                     $reason = $exception instanceof RequestException ? 'HTTP '.$exception->response->status() : class_basename($exception);
                     $this->error("Import stopped: {$reason}. Saved information was kept; rerun this command to resume.");

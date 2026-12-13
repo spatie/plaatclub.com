@@ -196,6 +196,43 @@ await test('Discogs markup uses fixed safe links and unknown or malformed markup
     );
 });
 
+await test('Discogs album references and quoted or bare website links render in liner notes', () => {
+    const html = renderNotes({
+        releaseNotes: '[m=125424] [M125424] [r=42] [r42]',
+        artistBios: [
+            {
+                id: 1,
+                name: 'PBK',
+                profile: `[url=http://colorsofthedark.blogspot.com/]Colors Of The Dark[/url] [url='https://example.test/Case'][i]Site[/i][/url]`,
+            },
+        ],
+        discogsTextLinks: {
+            'm=125424': 'Depression & Ideal',
+            m125424: 'PBK - Depression & Ideal',
+            'r=42': 'Album',
+            r42: 'PBK - Album',
+        },
+    });
+    assert.match(
+        html,
+        /discogs\.com\/master\/125424"[^>]*>Depression &amp; Ideal<\/a>/,
+    );
+    assert.match(
+        html,
+        /discogs\.com\/master\/125424"[^>]*>PBK - Depression &amp; Ideal<\/a>/,
+    );
+    assert.match(html, /release\/42"[^>]*>Album<\/a>/);
+    assert.match(html, /release\/42"[^>]*>PBK - Album<\/a>/);
+    assert.match(
+        html,
+        /href="http:\/\/colorsofthedark\.blogspot\.com\/"[^>]*>Colors Of The Dark<\/a>/,
+    );
+    assert.match(
+        html,
+        /href="https:\/\/example\.test\/Case"[^>]*><em>Site<\/em><\/a>/,
+    );
+});
+
 await test('numeric references show resolved names in notes and biographies without changing targets or trusting HTML', () => {
     const html = renderNotes({
         releaseNotes:

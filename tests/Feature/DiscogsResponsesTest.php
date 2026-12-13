@@ -209,7 +209,7 @@ it('preserves fresh legacy public responses across batches and old prefixes with
         expect((new Discogs)->get("releases/{$id}"))->toBe(['id' => $id, 'title' => "Saved {$id}"]);
     }
     expect((new Discogs)->get('releases/1'))->toBe(['id' => 1, 'title' => 'Freshest'])
-        ->and((new Discogs)->get('masters/1'))->toBe(['id' => 1])
+        ->and((new Discogs)->get('masters/1'))->toBe(['id' => 1, 'title' => 'Master'])
         ->and((new Discogs)->get('masters/2'))->toBe(['id' => 2])
         ->and((new Discogs)->get('artists/1'))->toBe([])
         ->and((new Discogs)->get('artists/2'))->toBe(['profile' => "Björk\0profile"]);

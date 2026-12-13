@@ -293,7 +293,7 @@ it('backfills names in numeric Discogs references on previously imported release
             'artists' => [['id' => 1, 'name' => 'Main artist']],
         ]),
         'api.discogs.com/artists/1' => Http::response(['name' => 'Main artist', 'profile' => 'Works with [a77]. See [r=35332762].']),
-        'api.discogs.com/releases/35332762' => Http::response(['title' => 'A Real Album']),
+        'api.discogs.com/releases/35332762' => Http::response(['title' => 'A Real Album', 'artists' => [['name' => 'PBK']]]),
         'api.discogs.com/artists/77' => Http::response(['name' => 'Another Artist']),
         'api.discogs.com/labels/77' => Http::response(['name' => 'A Record Label']),
         'api.discogs.com/releases/404' => Http::response([], 404),
@@ -302,13 +302,23 @@ it('backfills names in numeric Discogs references on previously imported release
     $this->artisan('records:import-discogs-info')->assertSuccessful();
 
     expect($record->fresh()->payload['discogsTextLinks'])->toBe([
-        'r35332762' => 'A Real Album', 'a77' => 'Another Artist', 'l77' => 'A Record Label', 'r404' => '',
+        'r=35332762' => 'A Real Album', 'r35332762' => 'PBK - A Real Album', 'a77' => 'Another Artist', 'l77' => 'A Record Label', 'r=404' => '', 'r404' => '',
     ])->and($record->fresh()->payload['releaseNotes'])->toBe($notes);
 
     $this->get($record->url(false))->assertInertia(fn (Assert $page) => $page
-        ->where('recordOverlay.record.payload.discogsTextLinks.r35332762', 'A Real Album')
+        ->where('recordOverlay.record.payload.discogsTextLinks.r35332762', 'PBK - A Real Album')
         ->where('recordOverlay.record.payload.discogsTextLinks.a77', 'Another Artist')
         ->where('recordOverlay.record.payload.discogsTextLinks.l77', 'A Record Label'));
+
+    $record->release->refresh()->update(['release_notes' => '[m=125424] and [M125424]']);
+    Http::fake(['api.discogs.com/masters/125424' => Http::response([
+        'title' => 'Depression & Ideal', 'artists' => [['name' => 'PBK (2)'], ['name' => 'Vidna Obmana']],
+    ])]);
+    $this->artisan('records:import-discogs-info')->assertSuccessful();
+    expect($record->fresh()->payload['discogsTextLinks'])->toMatchArray([
+        'm=125424' => 'Depression & Ideal', 'm125424' => 'PBK, Vidna Obmana - Depression & Ideal',
+        'a77' => 'Another Artist',
+    ]);
 
     $this->artisan('records:import-discogs-info')->expectsOutput('Imported information for 0 releases.')->assertSuccessful();
 });

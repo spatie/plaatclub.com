@@ -23,4 +23,16 @@ class ImportReleaseInfoAction
 
         return $this->storeRelease->execute($releaseId, $info, replace: true);
     }
+
+    public function backfillTextLinks(Release $release): bool
+    {
+        $links = $this->discogs->textLinks($release->recordData());
+        if ($links === $release->data['discogsTextLinks']) {
+            return false;
+        }
+
+        $this->storeRelease->execute($release->id, ['discogsTextLinks' => $links], replace: true);
+
+        return true;
+    }
 }

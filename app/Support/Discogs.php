@@ -22,7 +22,7 @@ class Discogs
      * @param  array<string, mixed>  $query
      * @return array<string, mixed>
      */
-    public function get(string $path, array $query = []): array
+    public function get(string $path, array $query = [], bool $requireTitle = false): array
     {
         if ($query !== []) {
             return $this->fetch($path, $query);
@@ -35,7 +35,7 @@ class Discogs
         $resource = ['resource_type' => $matches[1], 'discogs_id' => (int) $matches[2]];
         $stored = DiscogsResponse::query()->where($resource)->first();
 
-        if ($stored?->expires_at->isFuture()) {
+        if ($stored?->expires_at->isFuture() && (! $requireTitle || isset($stored->response['title']))) {
             return DiscogsResponse::compactResponse($resource['resource_type'], $stored->response);
         }
 
@@ -97,20 +97,22 @@ class Discogs
     public function textLinks(array $info): array
     {
         $texts = [$info['releaseNotes'] ?? '', ...array_column($info['artistBios'] ?? [], 'profile')];
-        preg_match_all('/\[([arl])=?([0-9]+)\]/i', implode("\n", $texts), $matches, PREG_SET_ORDER);
-        $links = [];
+        preg_match_all('/\[([arml])=?([0-9]+)\]/i', implode("\n", $texts), $matches, PREG_SET_ORDER);
+        $links = $info['discogsTextLinks'] ?? [];
 
         foreach ($matches as $match) {
             $type = strtolower($match[1]);
             $id = (int) $match[2];
             $key = "{$type}{$id}";
-            if (array_key_exists($key, $links)) {
+            $album = in_array($type, ['r', 'm'], true);
+            $titleKey = "{$type}={$id}";
+            if (isset($links[$album ? $titleKey : $key])) {
                 continue;
             }
 
-            $resource = ['a' => 'artists', 'r' => 'releases', 'l' => 'labels'][$type];
+            $resource = ['a' => 'artists', 'r' => 'releases', 'm' => 'masters', 'l' => 'labels'][$type];
             try {
-                $details = $this->get("{$resource}/{$id}");
+                $details = $this->get("{$resource}/{$id}", requireTitle: $type === 'm');
             } catch (RequestException $exception) {
                 if ($exception->response->status() !== 404) {
                     throw $exception;
@@ -119,7 +121,16 @@ class Discogs
                 $details = [];
             }
 
-            $links[$key] = $type === 'r' ? ($details['title'] ?? '') : ($details['name'] ?? '');
+            if (! $album) {
+                $links[$key] = $details['name'] ?? '';
+
+                continue;
+            }
+
+            $title = $details['title'] ?? $links[$key] ?? '';
+            $artists = array_map(app(DiscogsRecordMapper::class)->artistName(...), array_column($details['artists'] ?? [], 'name'));
+            $links[$titleKey] = $title;
+            $links[$key] = $artists && $title !== '' ? implode(', ', $artists)." - {$title}" : $title;
         }
 
         return $links;
