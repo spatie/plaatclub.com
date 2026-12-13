@@ -6,7 +6,6 @@ use App\Models\Artist;
 use App\Models\DiscogsResponse;
 use App\Models\User;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
@@ -167,27 +166,29 @@ class Discogs
             return $response->json();
         }
         $url = "https://api.discogs.com/{$path}";
+        $authorization = $this->authorization();
 
         $response = app(DiscogsRateLimiter::class)->request(
-            fn () => $this->request()->get($url, $query),
-            authenticated: (bool) config('services.discogs.token'),
+            fn () => Http::withUserAgent(config('services.discogs.user_agent'))
+                ->withHeaders($authorization ? ['Authorization' => $authorization] : [])
+                ->connectTimeout(5)->timeout(25)->withoutRedirecting()
+                ->get($url, $query),
+            authenticated: $authorization !== null,
         );
 
         return $response->json();
     }
 
-    protected function request(): PendingRequest
+    protected function authorization(): ?string
     {
-        $request = Http::withUserAgent(config('services.discogs.user_agent'))
-            ->connectTimeout(5)
-            ->timeout(25);
-
         $token = config('services.discogs.token');
-
-        if (! $token) {
-            return $request;
+        if ($token) {
+            return "Discogs token={$token}";
         }
 
-        return $request->withHeaders(['Authorization' => "Discogs token={$token}"]);
+        $key = config('services.discogs.consumer_key');
+        $secret = config('services.discogs.consumer_secret');
+
+        return $key && $secret ? "Discogs key={$key}, secret={$secret}" : null;
     }
 }

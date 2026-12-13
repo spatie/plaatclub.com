@@ -43,7 +43,7 @@ it('paces separate collectors and OAuth through the same budget without throttli
 });
 
 it('shares the slower unauthenticated legacy budget with OAuth', function () {
-    config(['services.discogs.token' => null]);
+    config(['services.discogs.token' => null, 'services.discogs.consumer_key' => null, 'services.discogs.consumer_secret' => null]);
     $sentAt = [];
     Http::fake(function () use (&$sentAt) {
         $sentAt[] = now()->getTimestampMs();
@@ -51,6 +51,7 @@ it('shares the slower unauthenticated legacy budget with OAuth', function () {
         return Http::response([]);
     });
     (new Discogs)->get('releases/101');
+    config(['services.discogs.consumer_key' => 'test', 'services.discogs.consumer_secret' => 'secret']);
     (new DiscogsOAuth)->request('GET', 'oauth/identity', 'token', 'secret');
 
     expect($sentAt[1] - $sentAt[0])->toBe(2500);

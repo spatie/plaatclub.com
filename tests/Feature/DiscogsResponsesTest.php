@@ -25,6 +25,15 @@ beforeEach(function () {
     ]);
 });
 
+it('authenticates master lookups during backfills without a personal token', function () {
+    Http::fake(['api.discogs.com/masters/125424' => Http::response(['title' => 'Compositions : Depression & Ideal'])]);
+
+    $links = (new Discogs)->textLinks(['releaseNotes' => '[m=125424]']);
+
+    expect($links['m=125424'])->toBe('Compositions : Depression & Ideal');
+    Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Discogs key=test, secret=secret'));
+});
+
 it('shares stored public responses across collectors and anonymous requests independently of runtime cache', function (string $resourceType) {
     $first = socialUser('responsefirst');
     $second = socialUser('responsesecond');
