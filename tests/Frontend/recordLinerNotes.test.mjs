@@ -133,6 +133,29 @@ await test('three independent, initially open native disclosures render biograph
     assert.match(details, /Released 2022/);
 });
 
+await test('record details use release dates only when the original year is unknown', () => {
+    assert.match(
+        renderDetails({ ...record, pressingReleaseDate: '2024-03-08' }),
+        /Released 2022/,
+    );
+    assert.match(
+        renderDetails({
+            ...record,
+            originalYear: null,
+            pressingReleaseDate: '2024-03-08',
+        }),
+        /Released 8 March 2024/,
+    );
+    assert.match(
+        renderDetails({ ...record, originalYear: null }),
+        /Released 2024/,
+    );
+    assert.match(
+        renderDetails({ ...record, originalYear: null, year: 0 }),
+        /Release year unknown/,
+    );
+});
+
 await test('old payloads and empty content have no disclosure rows; each content type works alone', () => {
     assert.equal(renderNotes({}), '');
     assert.equal(

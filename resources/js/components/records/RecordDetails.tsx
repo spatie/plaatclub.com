@@ -1,4 +1,4 @@
-import { formatReleaseDate } from '@/components/records/collection';
+import { formatReleaseDate, recordYear } from '@/components/records/collection';
 import { collectionAddedDate } from '@/components/records/collectionDates';
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
@@ -29,6 +29,10 @@ export function RecordDetails({
 }) {
     const tracks = record.tracks;
     const addedDate = collectionAddedDate(record);
+    const year = recordYear(record);
+    const releaseDate = record.originalYear
+        ? record.originalReleaseDate
+        : record.pressingReleaseDate;
     const bandcampUrl =
         record.bandcampSearch === false
             ? safeExternalUrl(record.bandcampUrl)
@@ -58,9 +62,9 @@ export function RecordDetails({
             </h1>
             <div className="record-facts">
                 <span>
-                    {record.originalYear
-                        ? `Released ${formatReleaseDate(record.originalReleaseDate ?? String(record.originalYear))}`
-                        : 'Original year unknown'}
+                    {year
+                        ? `Released ${formatReleaseDate(releaseDate ?? String(year))}`
+                        : 'Release year unknown'}
                 </span>
                 {record.genres.length > 0 && (
                     <span>{record.genres.join(' / ')}</span>

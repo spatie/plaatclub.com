@@ -116,7 +116,8 @@ class ProfileCollection
                 ->where('entries.user_id', $this->user->id)->where('entries.kind', $state['mode']);
         }
         if ($withDates || $state['mode'] === 'decade' || $state['query'] !== '') {
-            $query->leftJoin('record_release_dates as dates', 'dates.discogs_release_id', '=', 'records.discogs_release_id');
+            $query->leftJoin('record_release_dates as dates', 'dates.discogs_release_id', '=', 'records.discogs_release_id')
+                ->join('releases', 'releases.id', '=', 'records.discogs_release_id');
         }
 
         // Keep q as free text instead of parsing commas and booleans as filter values.
@@ -142,7 +143,7 @@ class ProfileCollection
     /** @return literal-string */
     protected function yearExpression(): string
     {
-        return 'COALESCE(records.browse_original_year, CAST(SUBSTR(dates.original_release_date, 1, 4) AS DECIMAL))';
+        return 'COALESCE(records.browse_original_year, CAST(SUBSTR(dates.original_release_date, 1, 4) AS DECIMAL), NULLIF(releases.year, 0))';
     }
 
     /** @return literal-string */
@@ -218,7 +219,7 @@ class ProfileCollection
         // Keep PHP's natural title ordering, but read only narrow rows in the sections on this page.
         $text = DB::getDriverName() === 'pgsql' ? 'TEXT' : 'CHAR';
         $date = "CASE WHEN records.browse_original_year IS NOT NULL AND records.browse_original_year <> CAST(SUBSTR(dates.original_release_date, 1, 4) AS DECIMAL)
-            THEN CAST(records.browse_original_year AS {$text}) ELSE COALESCE(dates.original_release_date, CAST(records.browse_original_year AS {$text})) END";
+            THEN CAST(records.browse_original_year AS {$text}) ELSE COALESCE(dates.original_release_date, CAST(records.browse_original_year AS {$text}), CAST(NULLIF(releases.year, 0) AS {$text})) END";
         $rows = $query->addSelect('records.browse_title as title')->selectRaw("{$date} AS original_date")->get()->all();
         $positions = array_flip(array_column($groups, 'name'));
         usort($rows, function ($first, $second) use ($positions): int {

@@ -100,12 +100,27 @@ await test('search finds accented artists and combines track names with artist n
     assert.deepEqual(searchRecords(records, '  '), records);
 });
 
-await test('unknown years remain separate from the pressing year', () => {
-    const unknown = { ...records[0], originalYear: null };
-    assert.deepEqual(collectionGroups([unknown], 'decade'), [
+await test('missing original years fall back to release years without changing the original metadata', () => {
+    const fallback = { ...records[0], originalYear: null, year: 2021 };
+    const older = { ...records[0], originalYear: 2019, year: 2025 };
+    const unknown = { ...records[0], originalYear: null, year: 0 };
+    const albums = [older, unknown, fallback];
+    assert.deepEqual(collectionGroups(albums, 'decade'), [
+        { name: '2020s', count: 1 },
+        { name: '2010s', count: 1 },
         { name: 'Unknown year', count: 1 },
     ]);
-    assert.deepEqual(recordsInGroup([unknown], 'decade', '2020s'), []);
+    assert.deepEqual(recordsInGroup(albums, 'decade', '2020s'), [fallback]);
+    assert.deepEqual(recordsInGroup(albums, 'artist', records[0].artists[0]), [
+        fallback,
+        older,
+        unknown,
+    ]);
+    assert.deepEqual(
+        recordsByYear(albums).map((section) => section.year),
+        ['2021', '2019', 'Unknown year'],
+    );
+    assert.equal(fallback.originalYear, null);
 });
 
 await test('imported copies have distinct identities and alternate recordings have distinct listening links', () => {
@@ -130,6 +145,7 @@ await test('artist records run newest first, with unknown dates last', () => {
     const albums = [1980, null, 1970, 1979, 1969].map((originalYear) => ({
         ...records[0],
         originalYear,
+        year: 0,
     }));
     assert.deepEqual(
         recordsInGroup(albums, 'artist', records[0].artists[0]).map(

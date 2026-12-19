@@ -50,16 +50,19 @@ export function searchRecords(
     });
 }
 
+export function recordYear(
+    record: Pick<CollectionRecordSummary, 'originalYear' | 'year'>,
+): number | null {
+    return record.originalYear || record.year || null;
+}
+
 export function recordGroups(
     record: CollectionRecordSummary,
     mode: CollectionMode,
 ): string[] {
+    const year = recordYear(record);
     if (mode === 'decade')
-        return [
-            record.originalYear
-                ? `${Math.floor(record.originalYear / 10) * 10}s`
-                : 'Unknown year',
-        ];
+        return [year ? `${Math.floor(year / 10) * 10}s` : 'Unknown year'];
     if (mode === 'genre')
         return record.genres.length ? record.genres : ['Unclassified'];
     if (mode === 'artist') return record.artists;
@@ -103,7 +106,7 @@ export function recordsInGroup(
     if (mode === 'artist')
         return matching.sort(
             (first, second) =>
-                (second.originalYear ?? 0) - (first.originalYear ?? 0) ||
+                (recordYear(second) ?? 0) - (recordYear(first) ?? 0) ||
                 (second.originalReleaseDate ?? '').localeCompare(
                     first.originalReleaseDate ?? '',
                 ) ||
@@ -112,13 +115,13 @@ export function recordsInGroup(
     return mode === 'decade'
         ? matching.sort(
               (first, second) =>
-                  (second.originalYear ?? 0) - (first.originalYear ?? 0) ||
+                  (recordYear(second) ?? 0) - (recordYear(first) ?? 0) ||
                   (
                       second.originalReleaseDate ??
-                      String(second.originalYear ?? '')
+                      String(recordYear(second) ?? '')
                   ).localeCompare(
                       first.originalReleaseDate ??
-                          String(first.originalYear ?? ''),
+                          String(recordYear(first) ?? ''),
                   ) ||
                   first.title.localeCompare(second.title),
           )
@@ -130,7 +133,7 @@ export function recordsByYear(
 ): { year: string; records: CollectionRecordSummary[] }[] {
     const years = new Map<string, CollectionRecordSummary[]>();
     for (const record of records) {
-        const year = record.originalYear?.toString() ?? 'Unknown year';
+        const year = recordYear(record)?.toString() ?? 'Unknown year';
         const entries = years.get(year) ?? [];
         entries.push(record);
         years.set(year, entries);

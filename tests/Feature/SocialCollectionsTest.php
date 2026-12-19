@@ -254,22 +254,28 @@ it('keeps natural title ordering and current effective dates when browsing artis
         ['Album 2', 1974, '1974-06'],
         ['Stored date', null, '1981-02'],
         ['Conflicting date', 1979, '1965'],
-        ['Unknown date', null, null],
+        ['Unknown date', null, null, 0],
         ['Decade boundary', 1980, '1980-01'],
-    ] as $instance => [$title, $year, $date]) {
+        ['Earlier reissue', null, null, 2011],
+        ['Later reissue', null, null, 2019],
+    ] as $instance => $release) {
+        [$title, $year, $date] = $release;
         $copy = socialRecord($owner, $title, instance: $instance + 1);
         $releaseId = 900000 + $instance;
-        app(StoreCollectionRecordAction::class)->execute($copy, ['discogs_release_id' => $releaseId, 'payload' => [...$copy->payload, 'id' => $releaseId, 'originalYear' => $year]]);
+        app(StoreCollectionRecordAction::class)->execute($copy, ['discogs_release_id' => $releaseId, 'payload' => [...$copy->payload, 'id' => $releaseId, 'originalYear' => $year, 'year' => $release[3] ?? 2021]]);
         RecordReleaseDate::query()->create(['discogs_release_id' => $releaseId, 'original_release_date' => $date]);
     }
 
     $artists = $this->get('/release_order?mode=artist')->assertOk();
     expect(array_column($artists->inertiaProps('records.data'), 'displayTitle'))
-        ->toBe(['Stored date', 'Decade boundary', 'Conflicting date', 'Album 2', 'Album 10', 'Unknown date']);
+        ->toBe(['Later reissue', 'Earlier reissue', 'Stored date', 'Decade boundary', 'Conflicting date', 'Album 2', 'Album 10', 'Unknown date']);
     $decades = $this->get('/release_order?mode=decade')->assertOk();
-    expect(array_column($decades->inertiaProps('groups'), 'name'))->toBe(['1980s', '1970s', 'Unknown year'])
+    expect(array_column($decades->inertiaProps('groups'), 'name'))->toBe(['2010s', '1980s', '1970s', 'Unknown year'])
         ->and(array_column($decades->inertiaProps('records.data'), 'displayTitle'))
-        ->toBe(['Stored date', 'Decade boundary', 'Conflicting date', 'Album 2', 'Album 10', 'Unknown date']);
+        ->toBe(['Later reissue', 'Earlier reissue', 'Stored date', 'Decade boundary', 'Conflicting date', 'Album 2', 'Album 10', 'Unknown date']);
+    $this->get('/release_order?mode=decade&q=2019')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('groups.0.name', '2010s')->where('records.data.0.displayTitle', 'Later reissue')
+            ->where('records.data.0.originalYear', null)->where('records.data.0.year', 2019)->has('records.data', 1));
 
     RecordReleaseDate::query()->whereKey(900002)->update(['original_release_date' => '1963']);
     $this->get('/release_order?mode=decade&q=1963')->assertOk()

@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 
 import { browseHash } from '@/components/records/browseState';
+import { recordYear } from '@/components/records/collection';
 import { RecordArtwork } from '@/components/records/RecordArtwork';
 
 import type { CollectionRecordSummary } from '@/components/records/types';
@@ -24,6 +25,7 @@ export function RecordSleeve({
 }: RecordSleeveProps) {
     const SleeveAction = onSelect ? 'button' : 'a';
     const OwnerLink = record.owner ? Link : 'a';
+    const year = recordYear(record);
 
     return (
         <article
@@ -74,10 +76,8 @@ export function RecordSleeve({
                         ))}
                     </strong>
                     <span>{record.displayTitle}</span>
-                    {showYear && record.originalYear && (
-                        <time className="catalog-record-year">
-                            {record.originalYear}
-                        </time>
+                    {showYear && year && (
+                        <time className="catalog-record-year">{year}</time>
                     )}
                     {record.owner && (
                         <small className="catalog-record-activity">
